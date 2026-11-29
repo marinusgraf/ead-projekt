@@ -546,8 +546,6 @@ NAME_LANG = {
 SCHWELLE_ABGESPALTEN = 0.45
 FARBE_ABGESPALTEN = {"LGG": BLAU, "PCPG": ORANGE, "LIHC": AQUA, "UVM": GELB, "GBM": ROSA, "LAML": "#7d5ba6",   # eine Farbe pro Typ,
                      "KIRC": "#c0392b", "KIRP": "#f08a7e", "PRAD": "#34495e", "DLBC": "#16a085"}                  # gleich auf beiden Folien
-EPITHEL_FARBEN = {"COAD": "#8c2d04", "READ": "#d9480f", "STAD": "#a6761d", "ESCA": "#c9a227",   # Drüsen: warme Töne
-                  "HNSC": "#1b4f72", "LUSC": "#4f8fc0", "CESC": "#17a2b8", "BLCA": "#5c6b2e"}   # Plattenepithel, Harnblase
 for (i, j), name in [((0, 1), "pca_12.pdf"), ((2, 3), "pca_34.pdf")]:
     Y2 = Z[:, [i, j]]
     nb2 = nachbarn(Y2)
@@ -556,31 +554,8 @@ for (i, j), name in [((0, 1), "pca_12.pdf"), ((2, 3), "pca_34.pdf")]:
     print(f"  {name}: abgespalten {rein2[farbig].round(2).to_dict()}, nächste darunter {rein2.drop(farbig).head(2).round(2).to_dict()}")
     fig, ax = plt.subplots(figsize=(4.4, 3.5))
     grau = ~np.isin(study, farbig)
-    if name == "pca_12.pdf":                                         # Epithelkarzinome: alle Tumoren dieser Typen
-        epi = np.isin(study, list(EPITHEL_FARBEN)) & grau
-        grau = grau & ~epi
     ax.scatter(Y2[grau, 0], Y2[grau, 1], s=2.2, color=GRAU_SERIE, alpha=0.35, linewidths=0, rasterized=True,
                label="übrige Tumoren, noch überlappend")
-    if name == "pca_12.pdf":
-        # jedes Epithelkarzinom in eigener Farbe
-        for t, f in EPITHEL_FARBEN.items():
-            m = epi & (study == t)
-            ax.scatter(Y2[m, 0], Y2[m, 1], s=2.6, color=f, alpha=0.6, linewidths=0, rasterized=True)
-        epi_handles = [plt.Line2D([], [], marker="o", ls="", ms=4, color=f, label=f"{NAME_LANG[t]} ({t})") for t, f in EPITHEL_FARBEN.items()]
-        # Ellipse um 90 % der Epithelkarzinome
-        P = Y2[epi]
-        mitte_e = P.mean(axis=0)
-        ew, evec = np.linalg.eigh(np.cov(P.T))
-        r_e = np.sqrt(np.quantile(np.einsum("ij,jk,ik->i", P - mitte_e, np.linalg.inv(np.cov(P.T)), P - mitte_e), 0.90))
-        winkel = np.degrees(np.arctan2(evec[1, 1], evec[0, 1]))
-        breite_e, hoehe_e = 2 * r_e * np.sqrt(ew[1]), 2 * r_e * np.sqrt(ew[0])
-        ax.add_patch(mpl.patches.Ellipse(mitte_e, breite_e, hoehe_e, angle=winkel, fill=False, ec=TEXT, lw=1.0, ls="--", zorder=5))
-        t_e = np.linspace(0, 2 * np.pi, 400)
-        rand = mitte_e + (np.c_[np.cos(t_e) * breite_e / 2, np.sin(t_e) * hoehe_e / 2]
-                          @ np.array([[np.cos(np.radians(winkel)), np.sin(np.radians(winkel))],
-                                      [-np.sin(np.radians(winkel)), np.cos(np.radians(winkel))]]))
-        linke_haelfte = rand[rand[:, 0] < mitte_e[0]]
-        links_e = linke_haelfte[np.argmin(np.abs(linke_haelfte[:, 1] + 25))]   # linker Rand auf Höhe −25, zwischen zwei Achsenzahlen
     for t, f in ((t_, FARBE_ABGESPALTEN[t_]) for t_ in farbig):
         m = study == t
         ax.scatter(Y2[m, 0], Y2[m, 1], s=3.0, color=f, alpha=0.7, linewidths=0, rasterized=True, label=f"{NAME_LANG[t]} ({t})")
@@ -603,16 +578,6 @@ for (i, j), name in [((0, 1), "pca_12.pdf"), ((2, 3), "pca_34.pdf")]:
     ax.text(*UEBRIGE, "übrige Tumoren", color=MUTED, fontsize=7, ha="center", va="center", zorder=7,
             bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85))
     ax.xaxis.label.set_fontsize(8.5); ax.yaxis.label.set_fontsize(8.5)
-    if name == "pca_12.pdf":
-        # Epithelkarzinome: eigene Legende links, Pfeil zur Ellipse
-        y_pf = ax.transAxes.inverted().transform(ax.transData.transform(links_e))[1]
-        leg2 = ax.legend(handles=epi_handles, title="Magen-Darm-, Plattenepithel-\nund Harnblasenkarzinome", loc="center right", bbox_to_anchor=(-0.2, y_pf),
-                         fontsize=7.2, title_fontsize=8, handletextpad=0.2, borderaxespad=0)
-        leg2.get_title().set_fontweight("semibold")
-        leg2._legend_box.align = "left"
-        ax.annotate("", xy=links_e, xycoords="data", xytext=(-0.19, y_pf), textcoords="axes fraction", annotation_clip=False,
-                    arrowprops=dict(arrowstyle="-|>", color=TEXT, lw=1.0, shrinkA=0, shrinkB=1), zorder=6)
-        ax.yaxis.set_label_coords(-0.1, 0.28)
     ax.tick_params(labelsize=7.5)
     speichern(fig, name)
 
@@ -662,6 +627,27 @@ ax.set_aspect("equal", adjustable="datalim")
 ax.legend(loc="lower right", fontsize=6.2, markerscale=3, handletextpad=0.2)
 speichern(fig, "zwei_gene.pdf")
 print(f"  ALB/SERPINC1: Korrelation {np.corrcoef(G2.T)[0, 1]:.2f}, erste Achse {anteil1:.1%}")
+
+# Rechenaufwand: alle paarweisen Abstände kosten pro Paar so viele Rechenschritte, wie es Dimensionen gibt
+n_tum = Xc.shape[0]
+paare = n_tum * (n_tum - 1) // 2
+DIMS = [(Xc.shape[1], f"alle {de(Xc.shape[1])} Gene"), (100, "100 Dimensionen"), (10, "10 Dimensionen"), (2, "2 Dimensionen")]
+fig, ax = plt.subplots(figsize=(2.7, 2.3))
+y = np.arange(len(DIMS))[::-1]
+for yi, (d, name) in zip(y, DIMS):
+    schritte = paare * d / 1e9
+    ax.barh(yi, schritte, color=BLAU if d == Xc.shape[1] else ORANGE, height=0.7)
+    text = de(schritte) if schritte >= 10 else de(schritte, 1) if schritte >= 1 else de(schritte, 2)
+    ax.text(schritte + paare * Xc.shape[1] / 1e9 * 0.02, yi, text + " Milliarden", va="center", fontsize=7.5,
+            color=TEXT, fontweight="semibold" if d == Xc.shape[1] else "normal")
+ax.set_yticks(y, [name for _, name in DIMS])
+ax.tick_params(axis="y", length=0)
+ax.set_xticks([])
+ax.set_xlim(0, paare * Xc.shape[1] / 1e9 * 1.6)
+ax.grid(False)
+ax.spines["bottom"].set_visible(False)
+ax.set_title(f"Rechenschritte für alle {de(paare / 1e6)} Millionen Paare", loc="left")
+speichern(fig, "rechenaufwand.pdf")
 
 # Hauptkomponentenanalyse Schritt für Schritt an denselben zwei Genen
 roh2 = G2 + mittel_zwei                                                            # log2-Werte vor dem Zentrieren
