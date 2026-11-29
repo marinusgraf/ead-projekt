@@ -131,7 +131,7 @@
 \newcommand{\kennzahl}[2]{\begin{minipage}[t]{0.3\textwidth}\centering{\LARGE\bfseries\color{blau}#1}\par\vspace{2pt}{\scriptsize\color{grau}#2}\end{minipage}}
 
 % ------------------------------------------------------------------ Angaben
-\title{Welche Gruppen bilden Tumorproben\\anhand ihrer Genexpression?}
+\title{Welche Tumortypen ähneln sich\\in ihrer Genexpression?}
 \subtitle{Zwischenpräsentation: Datensatz, Aufbereitung, Hauptkomponentenanalyse und UMAP}
 \author{Marinus Graf, Noah Hoßbach,\\Wilfred Tomani Tela, Verena Trollmann}
 \institute{Effiziente Algorithmen in Data Science und KI}
@@ -221,12 +221,12 @@
         \draw[decorate,decoration={brace,amplitude=4pt,mirror},grau] (-0.12,0) -- (-0.12,-2.6)
           node[midway,left=5pt,font=\footnotesize,text=text,align=right] {11.069\\Proben\\(Zeilen)};
         % Box links
-        \fill[petrolhell] (0.0,-3.5) rectangle (2.3,-4.5); \draw[petrol!50] (0.0,-3.5) rectangle (2.3,-4.5); \node[font=\scriptsize,text=petrol,align=center] at (1.2,-4.0) {Tumortyp\\Geschlecht\\Alter};
+        \fill[petrolhell] (-0.2,-3.3) rectangle (1.9,-4.75); \draw[petrol!50] (-0.2,-3.3) rectangle (1.9,-4.75); \node[font=\scriptsize,text=petrol,align=center] at (0.85,-4.025) {Tumortyp\\Geschlecht\\Alter};
         % Box rechts
-        \fill[petrolhell] (2.5,-3.5) rectangle (4.8,-4.5); \draw[petrol!50] (2.5,-3.5) rectangle (4.8,-4.5); \node[font=\scriptsize,text=petrol,align=center] at (3.65,-4.0) {Qualitätsangaben};
+        \fill[petrolhell] (2.1,-3.3) rectangle (4.8,-4.75); \draw[petrol!50] (2.1,-3.3) rectangle (4.8,-4.75); \node[font=\scriptsize,text=petrol,align=center] at (3.45,-4.025) {Qualitätsangaben};
         % längere Pfeile
-        \draw[->,grau,thick] (1.2,-3.5) -- (1.2,-2.6); \draw[->,grau,thick] (3.6,-3.5) -- (3.6,-2.6); % Barcode-Text
-        \node[font=\scriptsize,text=grau] at (2.4,-4.8) {verknüpft über den Barcode};
+        \draw[->,grau,thick] (0.85,-3.3) -- (0.85,-2.6); \draw[->,grau,thick] (3.45,-3.3) -- (3.45,-2.6); % Barcode-Text
+        \node[font=\scriptsize,text=grau] at (2.3,-5.0) {verknüpft über den Barcode};
       \end{tikzpicture}
     \end{column}
     \begin{column}{0.46\textwidth}
@@ -313,28 +313,22 @@
 
   \vspace{0.45cm}
   \begin{columns}[t]
-    \begin{column}{0.24\textwidth}
+    \begin{column}{0.32\textwidth}
       \begin{kasten}
         \kastentitel{Patient}
         \footnotesize Verknüpft die Matrix mit der klinischen Tabelle.
       \end{kasten}
     \end{column}
-    \begin{column}{0.24\textwidth}
+    \begin{column}{0.32\textwidth}
       \begin{kasten}
         \kastentitel{Probentyp}
         \footnotesize Unterscheidet Primärtumor, Metastase und Normalgewebe.
       \end{kasten}
     \end{column}
-    \begin{column}{0.15\textwidth}
+    \begin{column}{0.2\textwidth}
       \begin{kasten}
         \kastentitel{Molekül}
         \footnotesize R = RNA
-      \end{kasten}
-    \end{column}
-    \begin{column}{0.24\textwidth}
-      \begin{kasten}
-        \kastentitel{Platte}
-        \footnotesize Gemeinsame Verarbeitung mehrerer Teilstücke.
       \end{kasten}
     \end{column}
   \end{columns}
@@ -551,7 +545,7 @@
 \begin{frame}{Forschungsfrage}
   \centering
   \vfill
-  {\large\bfseries\color{petrol}Welche Gruppen bilden Tumorproben anhand ihrer Genexpression?\par}
+  {\large\bfseries\color{petrol}Welche Tumortypen ähneln sich in ihrer Genexpression?\par}
   \vspace{0.1cm}
   {\small\color{grau}Welche liegen nah beieinander, welche sind klar abgegrenzt, und lässt sich das erklären?\par}
   \vspace{0.25cm}
@@ -569,7 +563,7 @@
           \fill[blau!\w!white] (\c,-\r) rectangle ++(0.9,-0.9);
         }
       }
-      \node[anchor=north,font=\scriptsize,text=grau,align=center] at (6.4,-12.3) {9.720 Proben $\times$ 20.531 Gene\\jede Probe: ein Punkt in 20.531 Dimensionen};
+      \node[anchor=north,font=\scriptsize,text=grau,align=center] at (6.4,-12.3) {11.069 Proben $\times$ 20.531 Gene\\jede Probe: ein Punkt in 20.531 Dimensionen};
     \end{scope}
     % Pfeil
     \draw[->,petrol,line width=1.4pt] (3.3,-1.2) -- (5.6,-1.2);
@@ -640,7 +634,7 @@
 
 % ------------------------------------------------------------------ Probentypen
 \begin{frame}{Welche Proben behalten wir?}
-  \bild[0.82\textwidth]{probentypen.pdf}
+  \bild[0.76\textwidth]{probentypen.pdf}
   \vspace{0.1cm}
   \begin{entscheidung}[fonttitle=\scriptsize\bfseries, toptitle=0.5pt, bottomtitle=0.5pt, top=2pt, bottom=2pt]
     {\normalsize\bfseries\color{petrol}Nur Primärtumoren, eine Probe pro Patient}\quad{\small\color{grau}11.069 $\rightarrow$ 9.720 Proben}\\[1pt]
@@ -939,12 +933,6 @@
 
 
 
-\begin{frame}{Wie viel Varianz erklären die Hauptkomponenten?}
-  \vfill
-  \bild{pca_varianz.pdf}
-  \vfill
-\end{frame}
-
 \begin{frame}{Hauptkomponenten 1 und 2}
   \vfill
   \bild[0.62\textwidth]{pca_12.pdf}
@@ -958,44 +946,49 @@
 \end{frame}
 
 \begin{frame}{Was bedeuten die Achsen?}
-  \bild[0.92\textwidth]{pca_ladungen.pdf}
+  \vfill
+  \bild[0.97\textwidth]{pca_ladungen.pdf}
+  \vfill
   \quelle{Die 5 Gene mit den größten positiven und negativen Loadings.}
-  \vspace{0.05cm}
-  \begin{kasten}
-    \small Die Achsen sind \textbf{Genexpressionsprogramme}: Nervengewebe (\gen{GFAP}, \gen{PLP1}), Leber (\gen{ALDOB}, \gen{PKLR}),
-    Plattenepithel (\gen{KRT17}), Drüsen (\gen{AGR2}), Immunzellen (\gen{S100A8}, \gen{GBP5}).
-  \end{kasten}
 \end{frame}
 
 
+\begin{frame}{Wie viel Varianz erklären die Hauptkomponenten?}
+  \vfill
+  \bild{pca_varianz.pdf}
+  \vfill
+\end{frame}
+
 \begin{frame}{Zwischenfazit Hauptkomponentenanalyse}
-  \begin{columns}[t]
-    \begin{column}{0.48\textwidth}
-      \begin{kasten}
-        \kastentitel{Ergebnis}
-        \small
-        \begin{itemize}
-          \item Die ersten Achsen spiegeln vor allem das \textbf{Herkunftsgewebe} wider.
-          \item Deutlich abgesetzt: Gehirn, Leber, Leukämie, Niere, Prostata.
-          \item Die meisten Karzinome \textbf{überlappen}: Vier Achsen reichen nicht, um alle Gruppen zu sehen.
-        \end{itemize}
-      \end{kasten}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \small
+      \begin{itemize}\setlength{\itemsep}{0.2cm}
+        \item \textbf{Gewebe ordnet:} Gliome und Phäochromozytome liegen beide auf der Seite des Nervengewebes.
+        \item \textbf{Zwei Achsen täuschen:} Leberkarzinome und Leukämien liegen übereinander, erst Achse 3 und 4 trennen sie.
+        \item \textbf{Vier reichen nicht:} Viele Karzinome überlappen weiterhin.
+      \end{itemize}
     \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{entscheidung}
-        \small
-        Für das Clustering: die ersten \textbf{50 Hauptkomponenten} statt 9.089 Gene.
-        \begin{itemize}
-          \item Sie behalten \textbf{71\,\%} der Varianz; jede weitere Achse bringt kaum noch etwas.
-          \item Jeder Abstand braucht rund \textbf{180-mal} weniger Rechenschritte.
-        \end{itemize}
-      \end{entscheidung}
+    \begin{column}{0.47\textwidth}
+      \centering\small
+      \begin{tabular}{@{}rrr@{}}
+        \toprule
+        Achsen & Varianz & \shortstack[r]{Nachbarn aus dem-\\selben Tumortyp} \\
+        \midrule
+        2  & 21\,\% & 27\,\% \\
+        4  & 33\,\% & 54\,\% \\
+        10 & 51\,\% & 74\,\% \\
+        \textbf{50} & \textbf{71\,\%} & \textbf{84\,\%} \\
+        \midrule
+        alle Gene & 100\,\% & 86\,\% \\
+        \bottomrule
+      \end{tabular}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ==================================================================
-\abschnittsfolie[Wilfred Tomani Tela]{5.\enspace UMAP}
+\abschnittsfolie[Wilfred Tomani Tela]{5.\enspace Uniform Manifold\\Approximation and\\Projection (UMAP)}
 
 % Datenstand: db6e3819f33cb1eecc4795fab0fda16d9944c053 (main).
 % Die \note-Blöcke enthalten den fünfminütigen Sprechtext.
@@ -1003,7 +996,7 @@
 \begin{frame}{Warum UMAP für unsere Tumordaten?}
   \begin{kasten}
     \kastentitel{Unsere Frage}
-    Welche Gruppen bilden Tumorproben anhand ihrer Genexpression?
+    Welche Tumortypen ähneln sich in ihrer Genexpression?
   \end{kasten}
   \vspace{8pt}
   \begin{columns}[t,onlytextwidth]
@@ -1075,6 +1068,7 @@
   \begin{kasten}
     \small PCA erklärt Streuung. UMAP macht lokale Nachbarschaften sichtbar.
   \end{kasten}
+  \quelle{Jeder Punkt ist eine Probe. Die Farben stehen in beiden Bildern für dieselben Tumortypen.}
   %\quelle{Ausschnitte aus den Projekt-Notebooks. Jeder Punkt ist eine Probe. Die Farben stehen in beiden Bildern für dieselben Tumortypen.}
   \note{2:05--3:05
 
@@ -1158,5 +1152,8 @@
     \end{column}
   \end{columns}
 \end{frame}
+
+% ------------------------------------------------------------------ Abschluss
+\abschnittsfolie[\insertauthor]{Vielen Dank für die\\Aufmerksamkeit!}
 
 \end{document}

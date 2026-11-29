@@ -5,7 +5,7 @@ Wir untersuchen Genexpressionsdaten von Tumoren mit Dimensionsreduktion (Hauptko
 zum Beispiel UMAP, *Uniform Manifold Approximation and Projection*)
 und Clustering (spektrales Clustering und ein weiteres Verfahren).
 
-**Forschungsfrage:** Wie ähneln sich verschiedene Tumortypen in ihrer Genexpression?
+**Forschungsfrage:** Welche Tumortypen ähneln sich in ihrer Genexpression?
 
 ## Daten
 

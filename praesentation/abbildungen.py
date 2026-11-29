@@ -47,6 +47,8 @@ plt.rcParams.update({
 def de(x, nachkomma=0):
     """Zahl im deutschen Format: Tausenderpunkt, Dezimalkomma."""
     s = f"{x:,.{nachkomma}f}"
+    if s.startswith("-") and not s.strip("-0.,"):      # kein „-0,0“
+        s = s[1:]
     return s.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
@@ -324,8 +326,8 @@ fig, ax = plt.subplots(figsize=(5.0, 2.3))
 ax.scatter(mittel_r[~top], var_r0[~top] / 1e9, s=2, color=GRAU_SERIE, alpha=0.5, linewidths=0, rasterized=True)
 ax.scatter(mittel_r[top], var_r0[top] / 1e9, s=6, color=ORANGE, linewidths=0, rasterized=True)
 i_alb = list(symbol[~nan_gen]).index("ALB")
-ax.annotate("Albumin (ALB)", (mittel_r[i_alb], var_r0[i_alb] / 1e9), xytext=(-8, -2), textcoords="offset points",
-            fontsize=6.6, color=TEXT, ha="right", va="center")
+ax.annotate("Albumin (ALB)", (mittel_r[i_alb], var_r0[i_alb] / 1e9), xytext=(6, 0), textcoords="offset points",
+            fontsize=6.6, color=TEXT, ha="left", va="center")
 ax.text(0.03, 0.92, f"ein Punkt pro Gen ({de(len(var_r0))} Gene)\norange: die 50 Gene mit der größten Varianz",
         transform=ax.transAxes, ha="left", va="top", fontsize=6.8, color=MUTED)
 ax.set_xlabel("Mittelwert des Gens")
@@ -585,22 +587,22 @@ for (i, j), name in [((0, 1), "pca_12.pdf"), ((2, 3), "pca_34.pdf")]:
 PROGRAMME = {0: ("Schleimhaut, Plattenepithel", "Nervengewebe"), 1: ("Leber, Niere", "Plattenepithel, Bindegewebe"),  # (Ende −, Ende +)
              2: ("Niere, Leber", "Plattenepithel, Nervengewebe"), 3: ("Drüsenepithel", "Immunzellen")}
 def ladungen(komponenten, datei):
-    fig, axes = plt.subplots(1, len(komponenten), figsize=(5.9, 2.35), squeeze=False)
+    fig, axes = plt.subplots(1, len(komponenten), figsize=(5.9, 3.0), squeeze=False)
     for j, ax in zip(komponenten, axes[0]):
         o = np.argsort(Vt[j])
         k = np.r_[o[:5], o[-5:]]
         werte = Vt[j, k]
         ax.barh(np.arange(10), werte, color=np.where(werte < 0, ORANGE, BLAU), height=0.7)
-        ax.set_yticks(np.arange(10), genes["name"].to_numpy()[k], fontsize=6)
+        ax.set_yticks(np.arange(10), genes["name"].to_numpy()[k], fontsize=7)
         ax.tick_params(axis="y", length=0)
         ax.axvline(0, color=MUTED, lw=0.6)
         ax.set_xticks([])
         ax.grid(False)
         ax.spines["bottom"].set_visible(False)
-        ax.set_title(f"Hauptkomponente {j + 1}", loc="left", pad=18)
+        ax.set_title(f"Hauptkomponente {j + 1}", loc="left", pad=25)
         neg, pos = PROGRAMME[j]
-        ax.text(0.0, 1.02, "+ " + pos, transform=ax.transAxes, ha="left", va="bottom", fontsize=6, color=BLAU, fontweight="semibold")
-        ax.text(0.0, -0.03, "− " + neg, transform=ax.transAxes, ha="left", va="top", fontsize=6, color=ORANGE, fontweight="semibold")
+        ax.text(0.0, 1.02, "+ " + pos.replace(", ", ",\n   "), transform=ax.transAxes, ha="left", va="bottom", fontsize=7, color=BLAU, fontweight="semibold")
+        ax.text(0.0, -0.03, "− " + neg.replace(", ", ",\n   "), transform=ax.transAxes, ha="left", va="top", fontsize=7, color=ORANGE, fontweight="semibold")
         lim = np.abs(werte).max() * 1.05
         ax.set_xlim(-lim, lim)
     fig.tight_layout(w_pad=0.6)
@@ -619,12 +621,13 @@ leber = np.isin(study, ["LIHC", "CHOL"])
 fig, ax = plt.subplots(figsize=(3.3, 2.6))
 ax.scatter(G2[~leber, 0], G2[~leber, 1], s=1.5, color=GRAU_SERIE, alpha=0.4, linewidths=0, rasterized=True, label="andere Tumortypen")
 ax.scatter(G2[leber, 0], G2[leber, 1], s=2.5, color=ORANGE, alpha=0.7, linewidths=0, rasterized=True, label="Leber und Gallengang")
-ax.text(0.04, 0.96, f"Korrelation {de(np.corrcoef(G2.T)[0, 1], 2)}:\nbeide steigen und fallen gemeinsam", transform=ax.transAxes,
-        fontsize=6.6, color=BLAU, ha="left", va="top", fontweight="semibold")
+ax.set_title(f"Korrelation {de(np.corrcoef(G2.T)[0, 1], 2)}: beide steigen und fallen gemeinsam", loc="left", fontsize=6.8, color=BLAU)
+ax.xaxis.set_major_locator(plt.MultipleLocator(5))
+ax.yaxis.set_major_locator(plt.MultipleLocator(5))
 ax.set_xlabel("Albumin (ALB), log$_2$, zentriert")
 ax.set_ylabel("Antithrombin (SERPINC1), log$_2$, zentriert")
 ax.set_aspect("equal", adjustable="datalim")
-ax.legend(loc="lower right", fontsize=6.2, markerscale=3, handletextpad=0.2)
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.21), ncol=2, fontsize=6.4, markerscale=3, handletextpad=0.2)
 speichern(fig, "zwei_gene.pdf")
 print(f"  ALB/SERPINC1: Korrelation {np.corrcoef(G2.T)[0, 1]:.2f}, erste Achse {anteil1:.1%}")
 
@@ -710,25 +713,41 @@ a1.set_xlim(0, m_z + 2.6); a1.set_ylim(n_z + 2, -1.2); a1.axis("off")
 x_sp = [1.6 + j for j in range(m_z)] + [m_z + 2.1]
 for j, (x_, k_) in enumerate(zip(x_sp, kopf)):
     a1.text(x_, -0.5, k_, ha="center", va="center", fontsize=6.2, fontweight="semibold", color=TEXT, rotation=0)
-a1.text(m_z + 1.1, -0.5, "…", ha="center", va="center", fontsize=6.5, color=MUTED)
+a1.text(m_z + 1.3, -0.5, "…", ha="center", va="center", fontsize=6.5, color=MUTED)
 a1.plot([0.1, m_z + 2.6], [0.05, 0.05], color=MUTED, lw=0.6)
 for i in range(n_z):
     a1.text(0.1, i + 0.6, f"Tumor {i + 1}", ha="left", va="center", fontsize=6.2, color=MUTED)
     for x_, j in zip(x_sp, spalten_z):
         a1.text(x_, i + 0.6, de(Xc[i, j], 1), ha="center", va="center", fontsize=6.2, color=TEXT)
-    a1.text(m_z + 1.1, i + 0.6, "…", ha="center", va="center", fontsize=6.5, color=MUTED)
+    a1.text(m_z + 1.3, i + 0.6, "…", ha="center", va="center", fontsize=6.5, color=MUTED)
 for x_ in [0.55] + x_sp:
     a1.text(x_, n_z + 0.6, "⋮", ha="center", va="center", fontsize=7, color=MUTED, fontfamily="DejaVu Sans")
 a1.text(0.1, n_z + 1.6, "9.720 Tumoren × 9.089 Gene, log-transformiert und zentriert", ha="left", va="center", fontsize=5.6, color=MUTED)
 a1.set_title("vorher: eine Tabelle mit 9.089 Spalten", loc="left", fontsize=7.5)
 
-streubild(a2, E, study, s=1.2, alpha=0.5, label_size=5.6)
+streubild(a2, E, study, s=1.2, alpha=0.5, beschriften=False)
 ohne_achsen(a2)
 a2.set_title("nachher: 2 Dimensionen, ähnliche Tumoren nah beieinander", loc="left", fontsize=7.5)
+fig.text(0.75, 0.015, "Farbe: Gewebegruppe", ha="center", va="bottom", fontsize=5.6, color=MUTED)
 fig.add_artist(mpl.patches.FancyArrowPatch((0.37, 0.5), (0.48, 0.5), transform=fig.transFigure, arrowstyle="-|>",
                                            mutation_scale=14, color=BLAU, lw=2))
 fig.text(0.425, 0.56, "Dimensions-\nreduktion", ha="center", va="bottom", fontsize=6.5, color=BLAU, fontweight="semibold")
 speichern(fig, "ziel_dimred.pdf")
+
+# UMAP neben der PCA: Farben wie in notebook_umap.ipynb und pca_pc12.png, ohne Beschriftung der Tumortypen
+TYPEN_NOTEBOOK = ["GBM", "LGG", "PCPG", "ACC", "UVM", "SKCM", "LAML", "DLBC", "THYM", "TGCT", "KIRC", "KIRP", "KICH", "LIHC", "CHOL", "PAAD",
+                  "STAD", "ESCA", "COAD", "READ", "HNSC", "LUSC", "CESC", "BLCA", "LUAD", "MESO", "THCA", "PRAD", "BRCA", "OV", "UCEC", "UCS", "SARC"]
+assert set(TYPEN_NOTEBOOK) == set(study)
+palette_nb = list(plt.cm.tab20.colors) + list(plt.cm.tab20b.colors[::2]) + list(plt.cm.Dark2.colors[:3])
+with plt.rc_context(mpl.rcParamsDefault):
+    fig = plt.figure(figsize=(13.02, 11.68), dpi=100)
+    ax = fig.add_axes([0.025, 0.027, 0.97, 0.97])
+    for t, f in zip(TYPEN_NOTEBOOK, palette_nb):
+        m = study == t
+        ax.scatter(E[m, 0], E[m, 1], s=18, alpha=0.8, color=f, linewidths=0)
+    ax.set(xticks=[], yticks=[], xlabel="UMAP 1", ylabel="UMAP 2")
+    fig.savefig("praesentation/umap_abbildungen/umap_gene.png", dpi=100)
+    plt.close(fig)
 
 # Redundanz ohne bestimmtes Verfahren: stärkste Korrelation jedes Gens mit einem anderen Gen
 S_r = Xc / Xc.std(axis=0)

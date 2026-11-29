@@ -2,7 +2,7 @@
 
 Dieses Dokument fasst zusammen, **was im Datensatz steckt** (Teil 1) und **welche Entscheidungen wir für die Aufbereitung treffen müssen** (Teil 2),
 bevor Hauptkomponentenanalyse (PCA, *Principal Component Analysis*), UMAP (*Uniform Manifold Approximation and Projection*) und Clustering belastbare Ergebnisse liefern.
-**Forschungsfrage:** Wie ähneln sich verschiedene Tumortypen in ihrer Genexpression?
+**Forschungsfrage:** Welche Tumortypen ähneln sich in ihrer Genexpression?
 Die Zahlen stammen aus der ersten Erkundung der Daten (früher `notebook_tcga_daten.ipynb`, noch in der Git-Historie) und aus den Notebooks.
 Laden und Aufbereiten der Daten erledigt jetzt `notebook_aufbereitung.ipynb`.
 
