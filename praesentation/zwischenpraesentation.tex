@@ -904,7 +904,7 @@
 
 \begin{frame}{Hauptkomponenten 1 und 2}
   \vfill
-  \bild{pca_12.pdf}
+  \bild[0.62\textwidth]{pca_12.pdf}
   \vfill
 \end{frame}
 
@@ -955,236 +955,138 @@
 % ==================================================================
 \abschnittsfolie[Wilfred Tomani Tela]{5.\enspace UMAP}
 
-\begin{frame}{Idee}
-  \centering
-  \begin{tikzpicture}[>={Stealth[length=4pt]},
-                      p/.style={circle,inner sep=1.6pt},
-                      titel/.style={font=\footnotesize\bfseries,text=text},
-                      erkl/.style={font=\scriptsize,text=grau,text width=3.6cm,align=center}]
-    % 1: Nachbarn
-    \begin{scope}
-      \foreach \n/\x/\y/\f in {a/0/0/blau,b/0.5/0.35/blau,c/0.35/-0.4/blau,d/0.9/-0.1/blau,
-                               e/2.0/0.6/orange,f/2.5/0.2/orange,g/2.2/-0.3/orange,h/2.7/0.8/orange}
-        \node[p,fill=\f] (\n) at (\x,\y) {};
-      \foreach \u/\v in {a/b,a/c,b/d,c/d,a/d,e/f,f/g,e/h,f/h,e/g,d/g}
-        \draw[grau!70] (\u) -- (\v);
-      \node[titel] at (1.35,1.5) {1.\ Nachbarn suchen};
-      \node[erkl] at (1.35,-1.25) {für jede Probe die 15 nächsten Nachbarn im Raum aller 9.089 Gene};
-    \end{scope}
-    \draw[->,grau,line width=0.8pt] (3.3,0.2) -- (4.1,0.2);
-    % 2: Gewichte
-    \begin{scope}[xshift=4.6cm]
-      \foreach \n/\x/\y/\f in {a/0/0/blau,b/0.5/0.35/blau,c/0.35/-0.4/blau,d/0.9/-0.1/blau,
-                               e/2.0/0.6/orange,f/2.5/0.2/orange,g/2.2/-0.3/orange,h/2.7/0.8/orange}
-        \node[p,fill=\f] (\n) at (\x,\y) {};
-      \foreach \u/\v/\w in {a/b/1.6,a/c/1.6,b/d/1.2,c/d/1.4,a/d/0.7,e/f/1.6,f/g/1.4,e/h/1.2,f/h/1.0,e/g/0.7,d/g/0.3}
-        \draw[blau!70,line width=\w pt] (\u) -- (\v);
-      \node[titel] at (1.35,1.5) {2.\ Kanten gewichten};
-      \node[erkl] at (1.35,-1.25) {nahe Nachbarn stark, ferne schwach; relativ zur Dichte um jede Probe};
-    \end{scope}
-    \draw[->,grau,line width=0.8pt] (7.9,0.2) -- (8.7,0.2);
-    % 3: Layout
-    \begin{scope}[xshift=9.3cm]
-      \foreach \x/\y in {0/0,0.35/0.3,0.3/-0.25,0.6/0.05} \node[p,fill=blau] at (\x,\y) {};
-      \foreach \x/\y in {2.1/0.1,2.45/0.4,2.4/-0.2,2.75/0.15} \node[p,fill=orange] at (\x,\y) {};
-      \draw[<->,grau] (0.8,0.05) -- (1.9,0.05);
-      \node[titel] at (1.35,1.5) {3.\ in 2 Dimensionen legen};
-      \node[erkl] at (1.35,-1.25) {Verbundene ziehen sich an, alle anderen stoßen sich ab};
-    \end{scope}
-  \end{tikzpicture}
-  \vspace{0.5cm}
-  \begin{kasten}
-    UMAP erhält vor allem \textbf{lokale Nachbarschaften}. Abstände zwischen Gruppen und Gruppengrößen im Bild sind \textbf{nicht} deutbar.
-  \end{kasten}
-\end{frame}
+% Datenstand: db6e3819f33cb1eecc4795fab0fda16d9944c053 (main).
+% Die \note-Blöcke enthalten den fünfminütigen Sprechtext.
 
-\begin{frame}{Schritt 1: Nachbarn gewichten}
-  \begin{columns}[c]
-    \begin{column}{0.44\textwidth}
-      \centering
-      \begin{tikzpicture}[p/.style={circle,inner sep=1.7pt},scale=1.15]
-        % dichte Gruppe
-        \node[p,fill=blau] (a) at (0,0) {};
-        \foreach \n/\x/\y/\w in {a1/0.45/0.25/1.6,a2/0.35/-0.4/1.3,a3/-0.45/0.3/1.1,a4/-0.3/-0.45/0.8,a5/0.65/-0.1/0.6}
-          {\node[p,fill=blau!60] (\n) at (\x,\y) {}; \draw[blau,line width=\w pt] (a) -- (\n);}
-        \node[font=\scriptsize\bfseries,text=blau] at (0,1.0) {dichte Gruppe};
-        \node[font=\tiny,text=grau,align=center] at (0,-1.05) {Schilddrüse (500 Proben)\\Abstände 88 bis 103};
-        % dünne Gruppe
-        \begin{scope}[xshift=3.3cm]
-          \node[p,fill=orange] (b) at (0,0) {};
-          \foreach \n/\x/\y/\w in {b1/1.0/0.45/1.6,b2/0.7/-0.9/1.3,b3/-1.0/0.55/1.1,b4/-0.75/-0.85/0.8,b5/1.25/-0.25/0.6}
-            {\node[p,fill=orange!60] (\n) at (\x,\y) {}; \draw[orange,line width=\w pt] (b) -- (\n);}
-          \node[font=\scriptsize\bfseries,text=orange] at (0,1.0) {dünne Gruppe};
-          \node[font=\tiny,text=grau,align=center] at (0,-1.35) {Nebennierenrinde (78 Proben)\\Abstände 153 bis 181};
-        \end{scope}
-        \node[font=\scriptsize,text=text,align=center] at (1.65,-2.15) {gleich dicke Kanten:\\beide gleich stark verbunden};
-      \end{tikzpicture}
+\begin{frame}{Warum UMAP für unsere Tumordaten?}
+  \begin{kasten}
+    \kastentitel{Unsere Frage}
+    Welche Gruppen bilden Tumorproben anhand ihrer Genexpression?
+  \end{kasten}
+  \vspace{8pt}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      {\Large\bfseries\color{petrol}9.720 Tumorproben}\\[2pt]
+      Jede Zeile ist eine Probe.\\[9pt]
+      {\Large\bfseries\color{petrol}9.089 Gene}\\[2pt]
+      Jede Spalte gibt die Expression eines Gens an.
     \end{column}
-    \begin{column}{0.54\textwidth}
-      \small
-      \begin{itemize}
-        \item Für jede Probe die \textbf{15 nächsten Nachbarn} im Raum aller 9.089 Gene.
-        \item Gewicht jeder Kante:
-          \[ w_{i \to j} = \exp\!\Big(-\frac{d_{ij} - \rho_i}{\sigma_i}\Big) \]
-          $\rho_i$: Abstand zum nächsten Nachbarn. $\sigma_i$: so gewählt, dass die Gewichte jeder Probe zusammen $\log_2 15 \approx 3{,}9$ ergeben.
-        \item Jede Probe misst mit ihrem \textbf{eigenen Maßstab}.
-      \end{itemize}
+    \begin{column}{0.50\textwidth}
+      \textbf{PCA in zwei Dimensionen}\\
+      Die ersten beiden Achsen zeigen 20,9\,\% der gesamten Streuung. Viele Karzinome überlappen.\\[9pt]
+      \textbf{Idee von UMAP}\\
+      Ähnliche Genprofile sollen auf einer Karte möglichst beieinanderliegen.
     \end{column}
   \end{columns}
-  \vspace{0.05cm}
-  \begin{kasten}
-    \small Ergebnis: ein gewichteter \textbf{Nachbarschaftsgraph}. Absolute Abstände und Dichten gehen dabei verloren.
-  \end{kasten}
+  \vspace{7pt}
+  %\quelle{Grundlage: \href{https://github.com/marinusgraf/ead-projekt/blob/db6e3819f33cb1eecc4795fab0fda16d9944c053/notebook_pca.ipynb}{PCA-Notebook} und \href{https://github.com/marinusgraf/ead-projekt/blob/db6e3819f33cb1eecc4795fab0fda16d9944c053/notebook_umap.ipynb}{UMAP-Notebook}.}
+  \note{0:00--0:55
+
+  Stellen Sie sich eine Tabelle vor. Jede Zeile ist eine Tumorprobe. Jede Spalte beschreibt, wie viel RNA zu einem bestimmten Gen in der Probe gemessen wurde. Für jede Probe haben wir also über neuntausend Werte. Die Frage ist: Welche Tumortypen haben ähnliche Profile? Die PCA hat uns die wichtigsten Richtungen der Streuung gezeigt. In den ersten beiden Achsen überlappen aber viele Karzinome. Deshalb ist UMAP für unsere Daten interessant. Es kann auch gebogene oder komplexe Gruppenstrukturen sichtbar machen, indem es die Nachbarschaften aus allen ausgewählten Genen nutzt.}
 \end{frame}
 
-\begin{frame}{Schritt 2: eine Startanordnung}
-  \begin{columns}[c]
-    \begin{column}{0.44\textwidth}
-      \centering
-      \begin{tikzpicture}[p/.style={circle,inner sep=1.9pt},scale=1.3]
-        % Graph mit zwei Gruppen
-        \foreach \n/\x/\y in {a/0/0,b/0.55/0.4,c/0.5/-0.35,d/-0.1/0.55}
-          \node[p,fill=blau] (\n) at (\x,\y) {};
-        \foreach \n/\x/\y in {e/2.2/0.1,f/2.7/0.45,g/2.65/-0.3,h/3.1/0.05}
-          \node[p,fill=orange] (\n) at (\x,\y) {};
-        \foreach \u/\v in {a/b,a/c,b/c,a/d,b/d,e/f,e/g,f/h,g/h,f/g}
-          \draw[grau,line width=1.2pt] (\u) -- (\v);
-        \draw[grau!60,dashed] (c) -- (e);
-        \node[font=\tiny,text=grau] at (1.4,-0.45) {schwache Kante};
-        % Linie
-        \draw[->,grau] (-0.3,-1.5) -- (3.4,-1.5) node[right,font=\tiny] {$y$};
-        \foreach \x in {0,0.15,0.3,0.4} \fill[blau] (\x,-1.5) circle (1.7pt);
-        \foreach \x in {2.6,2.75,2.85,3.0} \fill[orange] (\x,-1.5) circle (1.7pt);
-        \node[font=\tiny,text=grau,align=center] at (1.5,-1.95) {Eigenvektor 2: beste Anordnung auf einer Linie};
-      \end{tikzpicture}
-    \end{column}
+\begin{frame}{Wie UMAP aus Genprofilen eine Karte baut}
+  \begin{columns}[t,onlytextwidth]
     \begin{column}{0.54\textwidth}
+      \kastentitel{Nachbarn finden und gewichten}
       \small
-      \begin{itemize}
-        \item Gesucht: Koordinaten $y$, bei denen \textbf{stark verbundene Proben nah} beieinander liegen. Minimiere
-          \[ E(y) = \tfrac{1}{2} \sum_{i,j} w_{ij}\,(y_i - y_j)^2 = y^\top L\, y \]
-          mit der Laplace-Matrix $L = D - W$.
-        \item Damit nicht alle auf einen Punkt fallen: Mittelwert 0 und Länge 1.
-        \item Lösung: \textbf{Eigenvektoren 2 und 3} von $L$ sind die $x$- und $y$-Koordinate (spektrale Einbettung).
-      \end{itemize}
-    \end{column}
-  \end{columns}
-  \vspace{0.2cm}
-  \begin{kasten}
-    \small Der Start enthält schon die \textbf{grobe Struktur}: Gruppen, die im Graphen kaum verbunden sind, liegen getrennt.
-  \end{kasten}
-\end{frame}
-
-\begin{frame}{Schritt 3: die Anordnung optimieren}
-  \begin{columns}[c]
-    \begin{column}{0.44\textwidth}
-      \centering
-      \begin{tikzpicture}[>={Stealth[length=5pt]},p/.style={circle,inner sep=2pt},scale=1.35]
-        \node[p,fill=blau] (a) at (0,0) {};
-        \node[p,fill=blau] (b) at (1.3,0.5) {};
-        \draw[blau!70,line width=1.2pt] (a) -- (b);
-        \draw[->,petrol,line width=1pt] (0.2,0.08) -- (0.55,0.21);
-        \draw[->,petrol,line width=1pt] (1.1,0.42) -- (0.75,0.29);
-        \node[font=\scriptsize,text=petrol] at (0.65,0.85) {Anziehung};
-        \node[font=\tiny,text=grau] at (0.65,0.6) {Kante im Graphen};
-        \node[p,fill=blau] (c) at (0.3,-1.4) {};
-        \node[p,fill=orange] (d) at (1.2,-1.0) {};
-        \draw[<-,orange,line width=1pt] (-0.1,-1.58) -- (0.15,-1.47);
-        \draw[<-,orange,line width=1pt] (1.6,-0.82) -- (1.35,-0.93);
-        \node[font=\scriptsize,text=orange] at (0.75,-1.95) {Abstoßung};
-        \node[font=\tiny,text=grau] at (0.75,-2.2) {zufällig gezogenes Paar};
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{0.54\textwidth}
-      \small
-      \begin{itemize}
-        \item Ähnlichkeit in der Ebene: $v_{ij} = 1 / (1 + a\, d_{ij}^{2b})$. Bis etwa zum Abstand \texttt{min\_dist} gilt ein Paar als voll ähnlich.
-        \item Die Punkte werden schrittweise verschoben, bis die $v_{ij}$ in der Ebene zu den Gewichten $w_{ij}$ des Graphen passen.
-        \item Abgestoßen werden nur \textbf{zufällig gezogene} Paare. Deshalb ist UMAP auch bei 9.720 Proben schnell.
-      \end{itemize}
-    \end{column}
-  \end{columns}
-  \vspace{0.15cm}
-  \begin{kasten}
-    \small \textbf{Bei uns:} alle 9.089 Gene als Eingabe, 15 Nachbarn, \texttt{min\_dist} = 0,5 (lockere, gut lesbare Gruppen), euklidischer Abstand, Startwert 0.
-  \end{kasten}
-\end{frame}
-
-\begin{frame}{Die Tumortypen im UMAP-Bild}
-  \bild[0.8\textwidth]{umap.pdf}
-  \quelle{Eingabe: alle 9.089 Gene; n\_neighbors = 15, min\_dist = 0,5. Beschriftung am Median jedes Tumortyps.}
-  \vspace{0.05cm}
-  \begin{kasten}
-    \small\textbf{Abseits:} Tumortypen mit eigenem Gewebe (Leukämie, Prostata, Leber, Niere, Gehirn). \textbf{Mitte:} die Karzinome,
-    aber in Gruppen (Plattenepithel, Verdauungstrakt, Gynäkologie). Die Karzinom-Wolke ist aufgelöst.
-  \end{kasten}
-\end{frame}
-
-\begin{frame}{Wie klar sind die Tumortypen abgegrenzt?}
-  \bild{eigener_anteil.pdf}
-  \quelle{Für jede Probe die 15 nächsten Nachbarn im Raum aller 9.089 Gene, gemittelt pro Tumortyp.}
-  \vspace{0.05cm}
-  \begin{kasten}
-    Die meisten Tumortypen sind \textbf{klar abgegrenzt}. Am wenigsten eigenständig: Mastdarm, Speiseröhre, Karzinosarkom, Gallengang.
-  \end{kasten}
-\end{frame}
-
-\begin{frame}{Welche Tumortypen ähneln sich?}
-  \begin{columns}[c]
-    \begin{column}{0.56\textwidth}
-      \bild{paare.pdf}
+      Für jede Probe suchen wir nahe Profile mit euklidischem Abstand (\texttt{n\_neighbors = 15}).
+      \[
+        w_{i\to j}=\exp\!\left(-\frac{d_{ij}-\rho_i}{\sigma_i}\right)
+      \]
+      \(d_{ij}\) ist der Abstand der Proben. \(\rho_i\) ist der Abstand zum nächsten Nachbarn. \(\sigma_i\) passt den Maßstab an die Umgebung an.
     \end{column}
     \begin{column}{0.42\textwidth}
+      \kastentitel{Punkte in 2D anordnen}
       \small
-      Anteil der Nachbarn von A im Tumortyp B:
-      \begin{itemize}
-        \item \textbf{gleiches Organ:} Mast- und Dickdarm sind praktisch derselbe Tumor.
-        \item \textbf{gleiches Gewebe:} Plattenepithelkarzinome verschiedener Organe.
-        \item \textbf{gleiche Herkunft:} Gallengang und Leber; Gebärmutter und Eierstock.
-      \end{itemize}
+      Jede Probe bekommt zwei Koordinaten. Die Optimierung zieht stark verbundene Punkte zusammen. Zufällige Vergleichspaare sorgen für Abstoßung.
+      \begin{kasten}
+        \scriptsize Beispiel mit \(\rho_i=2\), \(\sigma_i=2\)\\
+        Abstand \(2\) ergibt Gewicht \(1\).\\
+        Abstand \(4\) ergibt Gewicht \(e^{-1}\approx0{,}37\).
+      \end{kasten}
     \end{column}
   \end{columns}
+  \vspace{4pt}
+  \quelle{Formel für einen gewählten Nachbarn mit \(d_{ij}\geq\rho_i\). Quelle: \href{https://arxiv.org/abs/1802.03426}{McInnes et al., UMAP}.}
+  \note{0:55--2:05
+
+  UMAP arbeitet in zwei Schritten. Zuerst vergleicht es die Genprofile und sucht für jede Probe ihre nächsten Nachbarn. Die Formel macht aus dem Abstand ein Gewicht. Rho ist der Abstand zum nächsten Nachbarn. Weil wir ihn abziehen, bekommt dieser Nachbar das Gewicht eins. Bei einem größeren Abstand sinkt das Gewicht. Sigma sorgt dafür, dass jede Probe ihre Umgebung mit einer passenden Skala misst. Aus diesen Verbindungen entsteht der Graph. Danach verschiebt UMAP die Punkte in der Ebene. Stark verbundene Punkte sollen näher zusammenrücken. Abstoßung sorgt dafür, dass die Karte Platz zwischen Punkten lässt.}
 \end{frame}
 
-\begin{frame}{Tumortypen, die in zwei Teile zerfallen}
-  \bild[0.8\textwidth]{untertypen.pdf}
-  \vspace{0.1cm}
+\begin{frame}{Dieselben Tumoren in PCA und UMAP}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      {\bfseries\color{blau}PCA: erste zwei Hauptkomponenten}\\[2pt]
+      \includegraphics[height=4.05cm,width=\linewidth,keepaspectratio]{umap_abbildungen/pca_pc12.png}\\[-1pt]
+      {\small Viele Karzinome überlappen.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      {\bfseries\color{blau}UMAP: zwei Koordinaten}\\[2pt]
+      \includegraphics[height=4.05cm,width=\linewidth,keepaspectratio]{umap_abbildungen/umap_gene.png}\\[-1pt]
+      {\small Lokale Gruppen werden besser sichtbar.}
+    \end{column}
+  \end{columns}
+  \vspace{5pt}
   \begin{kasten}
-    Die Teile sind \textbf{histologische Untertypen}: Plattenepithel bei Kopf-Hals und Lunge, Adenokarzinom beim Magen;
-    Brust: Östrogenrezeptor hoch oder niedrig.
+    \small PCA erklärt Streuung. UMAP macht lokale Nachbarschaften sichtbar.
   \end{kasten}
+  %\quelle{Ausschnitte aus den Projekt-Notebooks. Jeder Punkt ist eine Probe. Die Farben stehen in beiden Bildern für dieselben Tumortypen.}
+  \note{2:05--3:05
+
+  Beide Bilder zeigen dieselben Tumorproben. Jede Farbe steht für einen Tumortyp. Links sind die ersten beiden PCA-Achsen. Einige Gruppen, etwa Hirntumoren und Leukämie, sind schon dort gut zu erkennen. Viele Karzinome überlappen aber. Rechts sehen wir UMAP auf Basis aller aufbereiteten Gene. Ähnliche Proben treten dort deutlicher als lokale Gruppen hervor. Die beiden Methoden beantworten unterschiedliche Fragen. Mit PCA können wir über die Gene verstehen, welche Unterschiede eine Achse prägen. Mit UMAP können wir gezielt nach lokalen Gruppen suchen. Die Lage weit voneinander entfernter Gruppen sollten wir vorsichtig interpretieren.}
 \end{frame}
 
-\begin{frame}{Wie stabil ist das Bild? Parameter}
-  \bild[0.72\textwidth]{umap_parameter.pdf}
-  \vspace{-0.05cm}
+\begin{frame}{Beispiel: Zwei Gewebetypen in der Speiseröhre}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.45\textwidth}
+      \centering
+      \includegraphics[height=3.5cm,width=\linewidth,keepaspectratio]{umap_abbildungen/umap_esca.png}\\[1pt]
+      \scriptsize
+      \textcolor{orange}{\(\bullet\)} Adenokarzinom und andere\\
+      \textcolor{blau}{\(\bullet\)} Plattenepithelkarzinom
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \kastentitel{Was die Nachbarn in den Gendaten zeigen}
+      \small
+      \textbf{Adenokarzinome} haben zu 49\,\% Nachbarn unter den Magentumoren.\\[7pt]
+      \textbf{Plattenepithelkarzinome} haben zu 28\,\% Nachbarn unter den Kopf-Hals-Tumoren und zu 15\,\% unter den Plattenepithelkarzinomen der Lunge.
+    \end{column}
+  \end{columns}
+  \vspace{4pt}
   \begin{kasten}
-    Die Bilder sehen sehr verschieden aus, aber \textbf{dieselben Tumortypen liegen zusammen}.
-    Anteil der Nachbarn aus demselben Tumortyp: 83 bis 85\,\% in allen sechs Bildern.
+    \small Der Gewebetyp kann für die Ähnlichkeit wichtiger sein als das Organ.
   \end{kasten}
+  %\quelle{Abbildung und Nachbaranteile: UMAP-Notebook, Abschnitt 3.1. Grau bezeichnet die übrigen Proben.}
+  \note{3:05--4:00
+
+  Das sieht man am Beispiel der Speiseröhre. Blau und Orange markieren hier zwei Gewebetypen desselben Organs. Im Bild bilden sie zwei Gruppen. Wenn wir in den Gendaten nachzählen, stammt fast die Hälfte der Nachbarn der Adenokarzinome aus dem Magen. Die Plattenepithelkarzinome der Speiseröhre haben dagegen viele ähnliche Proben im Kopf-Hals-Bereich und in der Lunge. Für den Vergleich ist es deshalb sinnvoll, die Gewebetypen getrennt zu betrachten. Auch beim Gebärmutterhals haben die beiden Gewebetypen unterschiedliche Nachbarn.}
 \end{frame}
 
-\begin{frame}{Wie stabil ist das Bild? Zufallsstartwert}
-  \bild{umap_startwert.pdf}
-  \vspace{0.1cm}
+\begin{frame}{Wie gut bleiben Nachbarschaften erhalten?}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      {\Large\bfseries\color{petrol}85,6\,\% / 83,3\,\%}\\[3pt]
+      Nachbarn aus dem eigenen Tumortyp\\
+      \small (Gendaten / UMAP-Bild)
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      {\Large\bfseries\color{petrol}27,3\,\%}\\[3pt]
+      Anteil der Nachbarn aus den Gendaten, die in 2D dieselben bleiben.
+    \end{column}
+  \end{columns}
+  \vspace{9pt}
   \begin{kasten}
-    Gleiche Daten, anderer Startwert: Prostata, Leber und Brustkrebs liegen jedes Mal woanders.
-    Die \textbf{Lage der Gruppen} ist zufällig, ihre \textbf{Zusammensetzung} nicht.
+    Die Karte hilft dabei, Gruppen zu erkennen. Die Ähnlichkeit messen wir anhand der Nachbarn in den Gendaten.
   \end{kasten}
-\end{frame}
+  \vspace{5pt}
+  %\small\textbf{Nächster Schritt:} Finden Clustering-Verfahren die Gruppen auch ohne Tumorlabels?
+  %\quelle{Je 15 Nachbarn. Der Anteil eigener Typ ist ein Mittelwert über Tumortypen. Quelle: UMAP-Notebook, Abschnitt 4.}
+  \note{4:00--5:00
 
-\begin{frame}{Was das UMAP-Bild leistet}
-  \centering
-  \vspace{0.2cm}
-  \kennzahl{85,6\,\%}{Nachbarn aus demselben Tumortyp\\in allen 9.089 Genen}\hfill
-  \kennzahl{83,3\,\%}{Nachbarn aus demselben Tumortyp\\im UMAP-Bild}\hfill
-  \kennzahl{27,3\,\%}{der Nachbarn einzelner Proben\\im Bild erhalten}
-  \vspace{0.6cm}
-  \raggedright
-  \begin{kasten}
-    Gute \textbf{Übersicht} über die Tumortypen, für einzelne Proben ungenau.
-    Gemessen wird deshalb mit den Nachbarschaften aller Gene, nicht im Bild.
-  \end{kasten}
+  Der Anteil der Nachbarn aus demselben Tumortyp bleibt mit rund sechsundachtzig und dreiundachtzig Prozent ähnlich. Bei einzelnen Proben sehen wir aber nur rund ein Viertel derselben Nachbarn wieder. Deshalb nutzen wir die Karte als Übersicht und zählen in den Gendaten nach. Offen ist, ob wir dieselben ähnlichen Paare auch mit einer anderen Nachbarzahl oder einem anderen Abstand finden. Für Gruppen unterschiedlicher Größe können wir den beobachteten Anteil durch den erwarteten Anteil teilen. Danach können wir mit Clustering prüfen, ob wir die Gruppen auch ohne die bekannten Tumorlabels wiederfinden.}
 \end{frame}
 
 % ==================================================================
