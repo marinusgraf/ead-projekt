@@ -939,6 +939,12 @@
 
 
 
+\begin{frame}{Wie viel Varianz erklären die Hauptkomponenten?}
+  \vfill
+  \bild{pca_varianz.pdf}
+  \vfill
+\end{frame}
+
 \begin{frame}{Hauptkomponenten 1 und 2}
   \vfill
   \bild[0.62\textwidth]{pca_12.pdf}
@@ -961,12 +967,6 @@
   \end{kasten}
 \end{frame}
 
-\begin{frame}{Wie viel Varianz erklären die Hauptkomponenten?}
-  \vfill
-  \bild{pca_varianz.pdf}
-  \vfill
-\end{frame}
-
 
 \begin{frame}{Zwischenfazit Hauptkomponentenanalyse}
   \begin{columns}[t]
@@ -975,15 +975,20 @@
         \kastentitel{Ergebnis}
         \small
         \begin{itemize}
-          \item Die Expression ist vom \textbf{Herkunftsgewebe} geprägt.
-          \item Klar abgesetzt: Gehirn, Leber, Leukämie, Niere, Melanome, Prostata.
-          \item Die meisten Karzinome überlappen; ihre Unterschiede verteilen sich auf viele Achsen.
+          \item Die ersten Achsen spiegeln vor allem das \textbf{Herkunftsgewebe} wider.
+          \item Deutlich abgesetzt: Gehirn, Leber, Leukämie, Niere, Prostata.
+          \item Die meisten Karzinome \textbf{überlappen}: Vier Achsen reichen nicht, um alle Gruppen zu sehen.
         \end{itemize}
       \end{kasten}
     \end{column}
     \begin{column}{0.48\textwidth}
       \begin{entscheidung}
-        \small \textbf{50 Hauptkomponenten} (71\,\% der Varianz) zum Deuten der Achsen. UMAP bekommt \textbf{alle 9.089 Gene}: Das Bild trennt die Tumortypen damit etwas besser (83\,\% statt 82\,\%).
+        \small
+        Für das Clustering: die ersten \textbf{50 Hauptkomponenten} statt 9.089 Gene.
+        \begin{itemize}
+          \item Sie behalten \textbf{71\,\%} der Varianz; jede weitere Achse bringt kaum noch etwas.
+          \item Jeder Abstand braucht rund \textbf{180-mal} weniger Rechenschritte.
+        \end{itemize}
       \end{entscheidung}
     \end{column}
   \end{columns}
