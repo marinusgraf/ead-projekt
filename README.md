@@ -31,6 +31,7 @@ Die Daten sind wegen ihrer Größe **nicht im Repository**. `notebook_aufbereitu
 | `notebook_pca.ipynb` | Hauptkomponentenanalyse (PCA, *Principal Component Analysis*) der aufbereiteten Primärtumoren: erklärte Varianz, Lage der Tumortypen in den ersten Hauptkomponenten, Bedeutung der Achsen (Gewebe- und Zellprogramme). Speichert die Hauptkomponenten. |
 | `umap_erklaerung.md` | Erklärung von UMAP: Nachbarschaftsgraph, lokale Gewichte, Symmetrisieren, spektrale Einbettung als Start, Optimierung, Parameter und was man aus dem Bild ablesen darf |
 | `notebook_umap.ipynb` | Eingabe sind alle 9.089 Gene: Welche Tumortypen ähneln sich (Nachbarschaften)? UMAP-Bild, Tumortypen, die in histologische Untertypen zerfallen, und Robustheit gegenüber Parametern, Eingabe und Zufallsstartwert |
+| `spektrales_clustering.md` | Erklärung des spektralen Clusterings (Ähnlichkeitsgraph, Laplace-Matrix, Normalized Cut, Eigenvektoren, Clusterzahl, Rechenaufwand) und wie wir es nach der Hauptkomponentenanalyse und mit UMAP anwenden |
 
 **Reihenfolge:** zuerst `notebook_aufbereitung.ipynb` (lädt die Daten und bereitet sie auf), dann `notebook_pca.ipynb`, dann `notebook_umap.ipynb`.
 Jedes Notebook verwendet Dateien, die die vorherigen in `data/pancanatlas/` gespeichert haben:

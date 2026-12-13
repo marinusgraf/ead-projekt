@@ -22,7 +22,8 @@ Vorgegeben bzw. vereinbart: Hauptkomponentenanalyse (PCA) plus ein weiteres Verf
 | PCA | fertig | `notebook_pca.ipynb` |
 | UMAP (Erklärung und Anwendung) | fertig | `umap_erklaerung.md`, `notebook_umap.ipynb` |
 | Zwischenpräsentation | gehalten | `praesentation/` |
-| **Spektrales Clustering + zweites Verfahren** | **offen, nächster Schritt** | noch kein Notebook |
+| Spektrales Clustering: Erklärung und Plan | fertig | `spektrales_clustering.md` |
+| **Spektrales Clustering + zweites Verfahren (Umsetzung)** | **offen, nächster Schritt** | noch kein Notebook |
 | Robustheit: Standardisieren (C4), Genanzahl (D2), Zahl der PCs (F1), Abstandsmaß (F2) | offen | siehe „Offene Fragen“ in den Notebooks |
 
 ## Aufbau des Repositorys
@@ -31,6 +32,7 @@ Vorgegeben bzw. vereinbart: Hauptkomponentenanalyse (PCA) plus ein weiteres Verf
 README.md                      Überblick, Einrichtung, Reihenfolge der Notebooks
 datenaufbereitung.md           Datensatz (Teil 1) und alle Aufbereitungsentscheidungen mit Kürzeln A1 … F4 (Teil 2), Übersichtstabelle am Ende
 umap_erklaerung.md             UMAP Schritt für Schritt (Graph, ρ/σ, Symmetrisieren, spektrale Einbettung, Optimierung), Abschnitt 7: Bezug zum spektralen Clustering
+spektrales_clustering.md       spektrales Clustering allgemein (Teil 1) und Anwendung nach PCA bzw. mit UMAP-Graph/-Bild (Teil 2), Plan für das Clustering-Notebook
 notebook_aufbereitung.ipynb    Download, Metadaten, Funktion aufbereiten(...), Prüfungen, speichert die Analysematrix
 notebook_pca.ipynb             abgeschnittene SVD (100 PCs), erklärte Varianz, Deutung der Achsen über Ladungen
 notebook_umap.ipynb            k-NN-Nachbarschaft in allen 9.089 Genen, UMAP-Bild, Untertypen, Robustheit
@@ -87,7 +89,7 @@ Top-Varianz-Gene mit 90 % der Gesamtvarianz (9.089), zentriert, **nicht** standa
 
 ## Nächster Schritt: Clustering
 
-Geplant (siehe Schluss von `notebook_umap.ipynb`, `umap_erklaerung.md` Abschnitt 7, `datenaufbereitung.md` F1–F3 und letzte Folie):
+Geplant (ausführlich in `spektrales_clustering.md`, Teil 2; außerdem Schluss von `notebook_umap.ipynb`, `umap_erklaerung.md` Abschnitt 7, `datenaufbereitung.md` F1–F3 und letzte Folie):
 
 - Neues Notebook, Name im bestehenden Schema, z. B. `notebook_clustering.ipynb`; Aufbau wie die anderen (siehe Konventionen). README-Tabellen (Dokumente, Reihenfolge, erzeugte Dateien) ergänzen.
 - **Spektrales Clustering** auf dem k-NN-Graphen (`nachbarn_eingabe.npy` oder neu berechnet, dünn besetzt, symmetrisiert), nicht auf einer dichten 9.720 × 9.720-Matrix, wenn es sich vermeiden lässt.
