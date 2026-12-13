@@ -1,0 +1,141 @@
+# AGENTS.md
+
+Hinweise für KI-Agenten und neue Gruppenmitglieder, die an diesem Repository arbeiten.
+Die README richtet sich an Menschen, die das Projekt ausführen wollen; diese Datei sagt, **wie hier gearbeitet wird** und **worauf man achten muss**.
+
+## Worum es geht
+
+Gruppenarbeit (4 Personen) im Kurs *Effiziente Algorithmen in Data Science und KI*, Wintersemester 2026/27.
+Aufgabe: einen Datensatz wählen, eine **Dimensionsreduktion** und ein **Clustering-Verfahren** anwenden und die Ergebnisse deuten.
+Vorgegeben bzw. vereinbart: Hauptkomponentenanalyse (PCA) plus ein weiteres Verfahren (gewählt: UMAP) sowie **spektrales Clustering plus ein zweites Clustering-Verfahren**.
+
+- **Datensatz:** TCGA PanCanAtlas, RNA-Seq-Genexpression (EB++-batch-korrigiert), 11.069 Proben × 20.531 Gene, 33 Tumortypen, dazu klinische Tabelle (CDR) und Qualitätsangaben.
+- **Forschungsfrage:** *Welche Tumortypen ähneln sich in ihrer Genexpression?* Alles im Projekt (Aufbereitung, Methodenwahl, Maße, Abbildungen) ist auf diese Frage ausgerichtet.
+  Neue Analysen müssen einen erkennbaren Bezug zu ihr haben.
+
+## Stand des Projekts
+
+| Teil | Status | Ort |
+|---|---|---|
+| Datensatz verstehen, Aufbereitungsentscheidungen A1–F4 | fertig | `datenaufbereitung.md` |
+| Aufbereitung als parametrisierte Funktion, Prüfungen | fertig | `notebook_aufbereitung.ipynb` |
+| PCA | fertig | `notebook_pca.ipynb` |
+| UMAP (Erklärung und Anwendung) | fertig | `umap_erklaerung.md`, `notebook_umap.ipynb` |
+| Zwischenpräsentation | gehalten | `praesentation/` |
+| **Spektrales Clustering + zweites Verfahren** | **offen, nächster Schritt** | noch kein Notebook |
+| Robustheit: Standardisieren (C4), Genanzahl (D2), Zahl der PCs (F1), Abstandsmaß (F2) | offen | siehe „Offene Fragen“ in den Notebooks |
+
+## Aufbau des Repositorys
+
+```
+README.md                      Überblick, Einrichtung, Reihenfolge der Notebooks
+datenaufbereitung.md           Datensatz (Teil 1) und alle Aufbereitungsentscheidungen mit Kürzeln A1 … F4 (Teil 2), Übersichtstabelle am Ende
+umap_erklaerung.md             UMAP Schritt für Schritt (Graph, ρ/σ, Symmetrisieren, spektrale Einbettung, Optimierung), Abschnitt 7: Bezug zum spektralen Clustering
+notebook_aufbereitung.ipynb    Download, Metadaten, Funktion aufbereiten(...), Prüfungen, speichert die Analysematrix
+notebook_pca.ipynb             abgeschnittene SVD (100 PCs), erklärte Varianz, Deutung der Achsen über Ladungen
+notebook_umap.ipynb            k-NN-Nachbarschaft in allen 9.089 Genen, UMAP-Bild, Untertypen, Robustheit
+praesentation/
+  zwischenpraesentation.tex    Beamer-Folien (LuaLaTeX, Fira Sans), deutsch
+  zwischenpraesentation.pdf    kompilierte Folien (trotz *.pdf in .gitignore absichtlich eingecheckt)
+  abbildungen.py               erzeugt praesentation/abbildungen/*.pdf (nicht eingecheckt) aus den Daten
+  umap_abbildungen/*.png       eingecheckte PNGs aus dem UMAP-Teil
+requirements.txt               gepinnte Abhängigkeiten (numpy 2.5, pandas 3.0, scikit-learn 1.9, scipy 1.18, umap-learn 0.6, …)
+data/                          NICHT im Repository (.gitignore), wird von den Notebooks befüllt
+```
+
+## Datenfluss
+
+Die Notebooks bauen streng aufeinander auf und tauschen Dateien über `data/pancanatlas/` aus (Pfade relativ zum Projektordner; Notebooks und `abbildungen.py` immer **aus dem Projektordner** starten).
+
+1. `notebook_aufbereitung.ipynb` → `geneExp_samples_x_genes.npy` (Rohmatrix als float32-Cache), `aufbereitet_matrix.npy` (9.720 × 9.089, log2(x+1), zentriert, float32),
+   `aufbereitet_proben.csv`, `aufbereitet_gene.csv`, `aufbereitet_parameter.json`
+2. `notebook_pca.ipynb` → `pca_scores.npy` (9.720 × 100), `pca_ladungen.npy` (100 × 9.089), `pca_erklaerte_varianz.npy`
+3. `notebook_umap.ipynb` → `umap_2d.npy`, `nachbarn_eingabe.npy` (15 nächste Nachbarn je Probe im Raum aller 9.089 Gene, Zeilenindizes)
+
+Zeilen aller abgeleiteten Arrays haben die Reihenfolge von `aufbereitet_proben.csv`, Gen-Spalten die von `aufbereitet_gene.csv`.
+Metadaten immer so laden (sonst gehen führende Nullen verloren):
+
+```python
+meta = pd.read_csv(DATA_DIR / "aufbereitet_proben.csv", dtype={"sample_type": str, "center": str, "portion": str})
+```
+
+Wichtige Spalten in `meta`: `study` (Tumortyp-Kürzel, das Ziel-Label), `patient`, `plate`, `center`, `tss` (Klinik), `platform` (`HiSeq`/`GA`), `gender`, `age`, `zero_frac`.
+Der histologische Typ steht nicht in `meta`, sondern wird bei Bedarf aus `TCGA-CDR-SupplementalTableS1.xlsx` (Spalte `histological_type`) über `patient` geholt.
+
+## Festgelegte Entscheidungen (nicht stillschweigend ändern)
+
+Die Aufbereitung ist in `notebook_aufbereitung.ipynb` begründet und geprüft. Standard (`PARAMETER`):
+nur Primärtumoren (`01`, bei LAML `03`), ohne `Do_not_use`, beide Sequenziergeräte, eine Probe pro Patient,
+Gene mit fehlenden Werten entfernen, negative Werte → 0, log2(x+1), Expressionsfilter, 4 Geschlechtsgene entfernt (`XIST`, `TSIX`, `PRKY`, `NLGN4Y`),
+Top-Varianz-Gene mit 90 % der Gesamtvarianz (9.089), zentriert, **nicht** standardisiert, `SEED = 0`.
+
+- Robustheitsvarianten **nur über Parameter** von `aufbereiten(...)` erzeugen (`nur_hiseq`, `max_pro_typ`, `nan_regel`, `varianz_anteil`, `standardisieren`, …), nicht durch neuen Aufbereitungscode.
+- Eine geänderte Entscheidung muss an drei Stellen nachgezogen werden: Notebook, `datenaufbereitung.md` (Abschnitt und Übersichtstabelle), README (Zahlen).
+- Die Kürzel A1 … F4 sind projektweit Verweise; bei neuen Entscheidungen das Schema fortführen.
+
+## Bekannte Fallstricke für die Analyse
+
+- **Batch-Effekte:** Ab etwa PC 7 tragen die Achsen einen kleinen **Plattenanteil** (deutlich innerhalb BRCA), beim Magenkrebs ein Rest-**Zentrumseffekt** (Zentren `13`/`31`),
+  bei UCEC/COAD/READ ein Rest-**Geräteeffekt** (`GA`). Ein auffälliges Cluster oder eine Aufspaltung innerhalb eines Tumortyps zuerst nach `plate`, `center` bzw. `platform` einfärben, bevor es biologisch gedeutet wird.
+- **UMAP-Bild ≠ Messung:** Abstände zwischen Gruppen, Gruppengrößen und Lage im Bild sind nicht deutbar (hängen vom Seed ab; nur ~27 % der Nachbarn bleiben erhalten).
+  Ähnlichkeit wird über **Nachbarschaften im Eingaberaum** gemessen, nicht über das 2D-Bild. Nicht auf UMAP-Koordinaten clustern (Ausnahme: die explorative k-Means-Teilung einzelner Tumortypen in `notebook_umap.ipynb` 3.1, gegen Histologie geprüft).
+- **Ungleiche Gruppengrößen:** BRCA > 1.000 Proben, CHOL/DLBC < 50. Nachbaranteile sind deshalb asymmetrisch; viele Clustering-Verfahren bevorzugen ähnlich große Cluster. Beim Clustering beachten und ggf. `max_pro_typ` als Vergleich nutzen.
+- **Gemischte Tumortypen:** ESCA und CESC bestehen aus Plattenepithel- und Adenokarzinomen, die bei verschiedenen anderen Typen liegen; BRCA (ER+/ER−), THCA, TGCT, SARC zerfallen in Untertypen.
+  Für die Bewertung eines Clusterings ist das erwartbar und kein Fehler.
+- **Zwei Varianten des Maßes „Anteil eigener Typ“:** gemittelt über Tumortypen (Standard, z. B. 84 % in 50 PCs, 86 % in allen Genen) oder über Proben (88 %). Beim Zitieren angeben, welches gemeint ist.
+- **Vorzeichen der PCs** werden in `notebook_pca.ipynb` über Markergene festgelegt (`VORZEICHEN`); bei Neuberechnung beibehalten, sonst passen Texte und Folien nicht mehr.
+
+## Nächster Schritt: Clustering
+
+Geplant (siehe Schluss von `notebook_umap.ipynb`, `umap_erklaerung.md` Abschnitt 7, `datenaufbereitung.md` F1–F3 und letzte Folie):
+
+- Neues Notebook, Name im bestehenden Schema, z. B. `notebook_clustering.ipynb`; Aufbau wie die anderen (siehe Konventionen). README-Tabellen (Dokumente, Reihenfolge, erzeugte Dateien) ergänzen.
+- **Spektrales Clustering** auf dem k-NN-Graphen (`nachbarn_eingabe.npy` oder neu berechnet, dünn besetzt, symmetrisiert), nicht auf einer dichten 9.720 × 9.720-Matrix, wenn es sich vermeiden lässt.
+  Zu wählen und zu begründen: `k` der Nachbarschaft, Gewichte/Bandbreite, Zahl der Cluster.
+- **Zweites Verfahren** frei wählbar (z. B. k-Means oder Gaußsche Mischmodelle auf PCs, agglomeratives/hierarchisches Clustering, Leiden/Louvain auf dem Graphen); Wahl im Notebook begründen und mit dem spektralen Clustering vergleichen.
+- Bewertung gegen `study` (z. B. bereinigter Rand-Index ARI, NMI, Kreuztabelle Cluster × Tumortyp): Bilden die „ähnlichen Paare“ (READ/COAD, GBM/LGG, Plattenepithelkarzinome, CHOL/LIHC, …) gemeinsame Cluster? Finden die Verfahren die Untertypen von selbst?
+- Da es um *effiziente Algorithmen* geht: Laufzeit und Speicher der Verfahren messen bzw. abschätzen und begründen (dünne Graphen, abgeschnittene Eigenzerlegung, `svds`/`eigsh`).
+- Robustheit (Seed, Eingabe 20/50 PCs vs. alle Gene, Parameter) wie im UMAP-Notebook: jeweils **eine** Sache ändern.
+
+## Konventionen
+
+**Sprache und Stil (wichtig, wird von der Gruppe konsequent eingehalten):**
+- Alles auf **Deutsch**: Markdown, Notebook-Text, Kommentare, Variablen- und Funktionsnamen (`aufbereiten`, `nachbarn`, `eigener_anteil`, `zeilen`, …), Plot-Titel, Achsen, Legenden. Bibliotheks-APIs und Parameter bleiben englisch.
+- Fachbegriffe und Abkürzungen beim ersten Auftreten in einem Dokument ausschreiben und erklären (z. B. „Hauptkomponentenanalyse (PCA, *Principal Component Analysis*)“). Einheiten ausschreiben („Gigabyte“, nicht „GB“).
+- Zahlen im Fließtext deutsch: Tausenderpunkt, Dezimalkomma (9.720; 1,9 Gigabyte; 84,4 %). Tumortypen mit deutschem Namen und TCGA-Kürzel (Namen-Dictionary `NAME` in den Notebooks, Tabelle in `datenaufbereitung.md` 1.4).
+- Sachlich und verständlich für Kommilitonen ohne Biologie-Hintergrund; Vermutungen als solche kennzeichnen („Vermutung, nicht geprüft“).
+
+**Notebooks:**
+- Aufbau: Titel mit Forschungsfrage, Voraussetzung, nummerierte Gliederung („Aufbau“), Abschnitte mit Erklärung → Code → **„Beobachtungen:“** mit konkreten Zahlen → ggf. **„Entscheidung:“**; am Ende Speichern, Zusammenfassung, offene Fragen.
+- Ausgaben werden **mit eingecheckt** (die Notebooks sind auch Bericht). Nach Codeänderungen das Notebook vollständig neu ausführen und alle Zahlen in den Markdown-Zellen, in der README und in den Folien mit den neuen Ausgaben abgleichen.
+- Kurze, lesbare Rechnungen mit NumPy/SciPy bevorzugen, wo sie das Verfahren zeigen (eigene blockweise k-NN-Suche, `svds`), Hilfsfunktionen klein halten. Jede Zufälligkeit mit `SEED = 0` bzw. `random_state` festlegen.
+- Plots: matplotlib, feste Farbe pro Tumortyp (`palette`/`color` wie in PCA- und UMAP-Notebook), verwandte Tumortypen nebeneinander (Reihenfolge von `NAME`).
+
+**Präsentation:**
+- Folien in `praesentation/zwischenpraesentation.tex`, kompilieren im Ordner `praesentation/` mit `latexmk -lualatex zwischenpraesentation.tex` (braucht Fira Sans). Abbildungen aus dem Projektordner mit `.venv/bin/python praesentation/abbildungen.py`; das Skript braucht alle Dateien aus `data/pancanatlas/`.
+- Eigene Makros/Farben nutzen (`kasten`, `beispiel`, `\bild`, `\kennzahl`, `\gen`, Farben `titelbalken`, `petrol`, `blau`, `orange`). Für eine Abschlusspräsentation die Datei kopieren statt die Zwischenpräsentation zu überschreiben.
+
+**Git:**
+- Commit-Nachrichten kurz, deutsch, klein geschrieben, beschreibend (z. B. „varianzfolie vor die pca-visualisierungen schieben“).
+- Nie Daten (`data/`), `.venv/`, Checkpoints oder LaTeX-Hilfsdateien einchecken. `praesentation/context.md` ist absichtlich ignoriert.
+- Mehrere Personen arbeiten parallel; vor größeren Änderungen an Notebooks (JSON, schwer zu mergen) den aktuellen Stand holen.
+
+## Ausführen
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+jupyter lab            # Notebooks in der Reihenfolge Aufbereitung → PCA → UMAP
+```
+
+Nicht-interaktiv (z. B. für Agenten): `jupyter nbconvert --to notebook --execute --inplace notebook_<name>.ipynb`.
+
+- Erster Lauf lädt ca. 1,9 Gigabyte von `api.gdc.cancer.gov`; insgesamt ca. 3 Gigabyte Platz, 16 Gigabyte Arbeitsspeicher empfohlen für die Aufbereitung.
+- In Umgebungen **ohne Daten oder ohne Zugang zu `api.gdc.cancer.gov`** (z. B. Cloud-Sandbox) lassen sich die Notebooks nicht ausführen.
+  Dann nur Text und Code bearbeiten, eingecheckte Ausgaben **nicht** durch Leerausgaben ersetzen, und klar sagen, dass das Ergebnis nicht ausgeführt wurde.
+- UMAP übersetzt beim ersten Aufruf Code mit numba (einige Sekunden); eine Einbettung dauert ca. 20–60 Sekunden.
+
+## Bekannte Kleinigkeiten
+
+- In `notebook_aufbereitung.ipynb` passen einige Unterabschnittsnummern nicht zur Gliederung (6.1 steht unter Abschnitt 7, 8.1/8.2 unter Abschnitt 9).
+- `datenaufbereitung.md` erwähnt ein früheres `notebook_tcga_daten.ipynb`; es existiert nur noch in der Git-Historie.
