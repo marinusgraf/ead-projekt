@@ -44,15 +44,23 @@ mit $w_{ij} \ge 0$: groß für ähnliche Proben, 0 ohne Kante. Drei übliche Var
 |---|---|---|---|
 | **vollständiger Graph** mit Gauß-Gewichten | alle Paare, $w_{ij} = \exp\!\left(-d_{ij}^2 / (2\sigma^2)\right)$ | einfach | $n^2$ Einträge; Ergebnis hängt stark von der Bandbreite $\sigma$ ab |
 | **$\varepsilon$-Graph** | Paare mit $d_{ij} < \varepsilon$ | dünn besetzt | ein $\varepsilon$ passt nicht für dichte und dünne Gruppen zugleich |
-| **$k$-Nächste-Nachbarn-Graph** ($k$-NN) | jede Probe mit ihren $k$ nächsten Nachbarn | dünn besetzt, passt sich der Dichte an | Wahl von $k$; muss symmetrisiert werden |
+| **$q$-Nächste-Nachbarn-Graph** ($q$-NN) | jede Probe mit ihren $q$ nächsten Nachbarn | dünn besetzt, passt sich der Dichte an | Wahl von $q$; muss symmetrisiert werden |
 
-In der Praxis ist der **$k$-NN-Graph** der Standard. Zwei Details:
+Wie in den Folien (Kapitel 7) heißt die Nachbarzahl $q$; der Buchstabe $k$ bleibt der Clusterzahl vorbehalten.
+In der Praxis ist der **$q$-NN-Graph** der Standard. Zwei Details:
 
-- **Gewichte:** Entweder alle Kanten mit Gewicht 1 (*connectivity*) oder Gauß-Gewichte mit **lokaler Bandbreite**
-  $w_{ij} = \exp\!\left(-d_{ij}^2 / (\sigma_i \sigma_j)\right)$, wobei $\sigma_i$ der Abstand von Probe $i$ zu ihrem 7. Nachbarn ist (*self-tuning*, Zelnik-Manor und Perona, 2004).
-  Wie bei UMAP (`umap_erklaerung.md`, Abschnitt 2.3) gleicht das Dichteunterschiede zwischen Gruppen aus.
-- **Symmetrisieren:** A kann B als Nachbarn haben, ohne dass B auch A hat. Üblich ist $W = \tfrac{1}{2}(A + A^\top)$ (scikit-learn),
-  $\max(A, A^\top)$ oder die unscharfe Vereinigung von UMAP, $a + b - ab$.
+- **Symmetrisieren:** A kann B als Nachbarn haben, ohne dass B auch A hat. Die Folien unterscheiden zwei Graphen:
+  - **Union-$q$-NN-Graph:** Kante $\{i, j\}$, falls $j \in N_q(i)$ **oder** $i \in N_q(j)$. Das ist unser Standard; als Matrix ist es das elementweise Maximum $\max(A, A^\top)$.
+  - **Mutual-$q$-NN-Graph:** Kante nur, falls $j \in N_q(i)$ **und** $i \in N_q(j)$. Dünner, zerfällt aber leichter in getrennte Teile.
+
+  Andere Bibliotheken symmetrisieren anders: scikit-learn mittelt, $W = \tfrac{1}{2}(A + A^\top)$, UMAP nimmt die unscharfe Vereinigung $a + b - ab$.
+- **Gewichte:** Wie in den Folien bekommt jede Kante des Union-Graphen ein **Gauß-Gewicht mit fester Bandbreite** $\sigma$,
+  $w_{ij} = \exp\!\left(-d_{ij}^2 / (2\sigma^2)\right)$, und ohne Kante gilt $w_{ij} = 0$.
+  Faustregel aus den Folien: **$\sigma$ = Median der Abstände zum $q$-ten Nachbarn.**
+
+  *Erweiterung, nicht aus den Folien:* Gauß-Gewichte mit **lokaler Bandbreite** $w_{ij} = \exp\!\left(-d_{ij}^2 / (\sigma_i \sigma_j)\right)$,
+  wobei $\sigma_i$ der Abstand von Probe $i$ zu ihrem 7. Nachbarn ist (*self-tuning*, Zelnik-Manor und Perona, 2004).
+  Wie bei UMAP (`umap_erklaerung.md`, Abschnitt 2.3) gleicht das Dichteunterschiede zwischen Gruppen aus. Wir verwenden sie nur als Vergleich zur festen Bandbreite.
 
 Der Graph ist der wichtigste Teil des Verfahrens: **Was im Graphen nicht verbunden ist, kann nicht im selben Cluster landen**, und was stark verbunden ist, kaum getrennt.
 
@@ -94,20 +102,24 @@ Der Trick: Man erlaubt $y$ statt weniger fester Werte **beliebige reelle Zahlen*
 Unter den Nebenbedingungen aus `umap_erklaerung.md`, 3.3, wird $y^\top L y$ von den Eigenvektoren des verallgemeinerten Eigenwertproblems
 
 $$
-L \, u = \lambda \, D \, u
+L \, z = \lambda \, D \, z
 $$
 
-zu den **kleinsten Eigenwerten** minimiert. Für $k$ Cluster nimmt man die $k$ Eigenvektoren $u_1, \dots, u_k$ zu den $k$ kleinsten Eigenwerten.
+zu den **kleinsten Eigenwerten** minimiert (Folien, Satz 7.4). Für $k$ Cluster nimmt man die $k$ Eigenvektoren $z_1, \dots, z_k$ zu den $k$ kleinsten Eigenwerten.
 
 Je nach Normierung gibt es drei Varianten der Laplace-Matrix; sie liefern dieselbe Information, unterscheiden sich aber im Detail:
 
 | Laplace-Matrix | Formel | Verfahren |
 |---|---|---|
 | unnormalisiert | $L = D - W$ | entspricht *RatioCut* (Größe = Anzahl Knoten); bei ungleichen Gruppen schlechter |
-| Random-Walk | $L_{\mathrm{rw}} = D^{-1} L = I - D^{-1} W$ | Shi und Malik (2000); gleiche Eigenvektoren wie $L u = \lambda D u$ |
-| symmetrisch | $L_{\mathrm{sym}} = D^{-1/2} L D^{-1/2} = I - D^{-1/2} W D^{-1/2}$ | Ng, Jordan und Weiss (2002); symmetrisch, deshalb numerisch angenehm |
+| Random-Walk | $L_{\mathrm{rw}} = D^{-1} L = I - D^{-1} W$ | Shi und Malik (2000); gleiche Eigenvektoren wie $L z = \lambda D z$ |
+| symmetrisch | $L_{\mathrm{sym}} = D^{-1/2} L D^{-1/2} = I - D^{-1/2} W D^{-1/2}$ | symmetrisch, deshalb numerisch angenehm; Grundlage des Verfahrens von Ng, Jordan und Weiss (2002) |
 
 Empfohlen sind die **normalisierten** Varianten (von Luxburg, 2007), weil sie wie Ncut die Größe der Gruppen über das Kantengewicht messen.
+
+**Wie in den Folien** (Satz 7.5) haben $L z = \lambda D z$, $L_{\mathrm{rw}}$ und $L_{\mathrm{sym}}$ dieselben Eigenwerte.
+Einen Eigenvektor $u$ von $L_{\mathrm{sym}}$ rechnet man mit $z = D^{-1/2} u$ in einen Eigenvektor von $L z = \lambda D z$ zurück.
+Wir **rechnen** deshalb mit der symmetrischen Matrix $L_{\mathrm{sym}}$, **clustern** aber wie die Folien auf den zurückgerechneten Vektoren $z$.
 
 ### 4.3 Was die Eigenwerte verraten
 
@@ -134,18 +146,22 @@ Sechs Proben in zwei Dreiecken: A, B, C untereinander verbunden (Gewicht 1), ebe
 
 ## 5. Schritt 4: Von den Eigenvektoren zu Clustern
 
-Die $k$ Eigenvektoren bilden eine Matrix $U$ ($n \times k$). **Jede Zeile** ist eine neue Koordinate der Probe im $\mathbb{R}^k$, die **spektrale Einbettung**.
+Die $k$ Eigenvektoren $z_1, \dots, z_k$ von $L z = \lambda D z$ bilden eine Matrix $U = [z_1 \cdots z_k]$ ($n \times k$), normiert mit $U^\top D U = I_k$.
+**Jede Zeile** ist eine neue Koordinate der Probe im $\mathbb{R}^k$, die **spektrale Einbettung**.
 Dort liegen die Proben einer Gruppe fast auf einem Punkt; die Gruppen zu finden ist leicht:
 
-- **k-Means auf den Zeilen von $U$** (Standard). Bei $L_{\mathrm{sym}}$ werden die Zeilen vorher auf Länge 1 normiert (Ng, Jordan und Weiss).
-- Alternativen ohne Zufall: `discretize` (Yu und Shi, 2003) oder `cluster_qr` (Damle und andere, 2019), beide in scikit-learn.
+- **k-Means auf den Zeilen von $U$**, ohne weitere Normierung. So steht es im Algorithmus der Folien (Shi und Malik, 2000; von Luxburg, 2007).
+- *Variante, nicht aus den Folien:* Ng, Jordan und Weiss nehmen die Eigenvektoren $u$ von $L_{\mathrm{sym}}$ direkt, ohne Rückrechnung,
+  und normieren jede Zeile vor k-Means auf Länge 1. Wir verwenden das nur als Vergleich.
+- Alternativen zu k-Means ohne Zufall: `discretize` (Yu und Shi, 2003) oder `cluster_qr` (Damle und andere, 2019), beide in scikit-learn.
 
-**Gesamtablauf:**
+**Gesamtablauf** (normalisiertes spektrales Clustering wie in den Folien):
 
-1. $k$-NN-Graph mit Gewichten bauen, symmetrisieren → $W$
-2. Grade $d_i$ und normalisierte Laplace-Matrix berechnen
-3. die $k$ Eigenvektoren zu den kleinsten Eigenwerten berechnen → $U$
-4. Zeilen von $U$ normieren, k-Means mit $k$ Clustern → Cluster
+1. Union-$q$-NN-Graph mit Gauß-Gewichten bauen → $W$
+2. Grade $d_i$, $D = \operatorname{diag}(d_1, \dots, d_n)$ und $L = D - W$ berechnen
+3. die Eigenvektoren von $L z = \lambda D z$ zu den $k$ kleinsten Eigenwerten berechnen, mit $U^\top D U = I_k$ → $U$
+   (in der Praxis über $L_{\mathrm{sym}}$ und $z = D^{-1/2} u$, Abschnitt 4.2)
+4. k-Means mit $k$ Clustern auf den $n$ Zeilen von $U$ → Cluster
 
 ## 6. Wie viele Cluster?
 
@@ -153,26 +169,35 @@ Die Clusterzahl $k$ muss vorgegeben werden. Anhaltspunkte:
 
 - **Eigenlücke** (*eigengap*): Man sortiert die Eigenwerte $\lambda_1 \le \lambda_2 \le \dots$ und sucht den ersten großen Sprung. Liegt er zwischen $\lambda_k$ und $\lambda_{k+1}$,
   hat der Graph etwa $k$ gut getrennte Gruppen (im Beispiel: Sprung nach $\lambda_2$, also $k = 2$). Bei echten Daten ist die Lücke oft unscharf.
-- **Vorwissen:** Bei uns gibt es 33 Tumortypen. Wir erwarten aber **weniger** trennbare Gruppen, weil sich manche Typen kaum unterscheiden (Dick- und Mastdarm), und **mehr**, weil manche Typen in Untertypen zerfallen (Speiseröhre, Gebärmutterhals, Brust).
-- **Stabilität:** Ein $k$, bei dem sich die Cluster über verschiedene Zufallsstartwerte und Teilstichproben kaum ändern, ist glaubwürdiger.
+- **Stabilität** (Folien Kapitel 6): Ein $k$, bei dem sich die Cluster über verschiedene Zufallsstartwerte und Teilstichproben kaum ändern, ist glaubwürdiger.
+  Gemessen wird das wie in den Folien als mittlerer ARI zwischen den Lösungen auf zwei zufälligen Teilstichproben mit je 80 % der Proben, über viele Wiederholungen.
+  Stabil heißt allerdings noch nicht richtig.
+
+Eigenlücke und Stabilität kommen **ohne die Tumortypen** aus. Nur sie wählen bei uns $k$.
+
+**Nicht mit den Tumortypen einstellen.** Die Folien (Kapitel 6) warnen ausdrücklich davor, $k$ oder andere Parameter mit denselben Labels einzustellen,
+mit denen man danach bewertet; sonst wird aus dem unüberwachten Verfahren ein überwachtes. Bei uns gibt es 33 Tumortypen, und wir vergleichen die Cluster am Ende mit ihnen.
+$k = 33$ ist deshalb **kein Kandidat für die Wahl von $k$**, sondern nur ein zusätzlicher Vergleichslauf, der als solcher gekennzeichnet wird.
+Dasselbe gilt für $q$, $\sigma$ und die Zahl der Hauptkomponenten: Sie werden nicht nach dem ARI gegen die Tumortypen ausgesucht.
+Wir erwarten ohnehin nicht genau 33 Gruppen: **weniger**, weil sich manche Typen kaum unterscheiden (Dick- und Mastdarm), und **mehr**, weil manche Typen in Untertypen zerfallen (Speiseröhre, Gebärmutterhals, Brust).
 
 ## 7. Rechenaufwand
 
 Für den Kurs *Effiziente Algorithmen* ist das der wichtigste Abschnitt: Naiv umgesetzt ist spektrales Clustering teuer, mit dünn besetzten Matrizen nicht.
-$n$ ist die Zahl der Proben, $p$ die Zahl der Merkmale (Gene oder Hauptkomponenten), $k_{\mathrm{NN}}$ die Zahl der Nachbarn, $k$ die Zahl der Cluster.
+$n$ ist die Zahl der Proben, $p$ die Zahl der Merkmale (Gene oder Hauptkomponenten), $q$ die Zahl der Nachbarn, $k$ die Zahl der Cluster.
 
 | Schritt | naiv | effizient |
 |---|---|---|
-| Abstände / Nachbarsuche | alle Paare: $O(n^2 p)$ Zeit, $O(n^2)$ Speicher | blockweise (Speicher $O(n \cdot \text{Block})$), Ergebnis nur $n \cdot k_{\mathrm{NN}}$ Einträge; näherungsweise Suche (NN-Descent, `pynndescent`) etwa $O(n^{1{,}14})$ |
-| Graph $W$ | dicht, $n^2$ Einträge | dünn besetzt, höchstens $2 n k_{\mathrm{NN}}$ Einträge |
-| Eigenvektoren | volle Eigenzerlegung, $O(n^3)$ | nur die $k$ gesuchten, iterativ (Lanczos-Verfahren, `scipy.sparse.linalg.eigsh`): pro Schritt eine Matrix-Vektor-Multiplikation, $O(n k_{\mathrm{NN}})$ |
+| Abstände / Nachbarsuche | alle Paare: $O(n^2 p)$ Zeit, $O(n^2)$ Speicher | blockweise (Speicher $O(n \cdot \text{Block})$), Ergebnis nur $n \cdot q$ Einträge; näherungsweise Suche (NN-Descent, `pynndescent`) etwa $O(n^{1{,}14})$ |
+| Graph $W$ | dicht, $n^2$ Einträge | dünn besetzt, höchstens $2 n q$ Einträge |
+| Eigenvektoren | volle Eigenzerlegung, $O(n^3)$ | nur die $k$ gesuchten, iterativ (Lanczos-Verfahren, `scipy.sparse.linalg.eigsh`): pro Schritt eine Matrix-Vektor-Multiplikation, $O(n q)$ |
 | k-Means | $O(n k^2)$ pro Iteration | – |
 
 **Ein Trick für die Eigenvektoren:** Die kleinsten Eigenwerte von $L_{\mathrm{sym}} = I - M$ mit $M = D^{-1/2} W D^{-1/2}$ gehören zu den **größten** Eigenwerten von $M$.
 Iterative Löser finden große Eigenwerte schnell und kleine nur langsam; man rechnet deshalb mit `eigsh(M, k, which="LA")` statt mit $L_{\mathrm{sym}}$.
 
 **Bei uns** ($n = 9.720$): Eine dichte Matrix aller Paare hätte 94,5 Millionen Einträge (380 Megabyte als 32-Bit-Gleitkommazahlen), eine volle Eigenzerlegung bräuchte Minuten.
-Ein $k$-NN-Graph mit 15 Nachbarn hat höchstens 291.600 Einträge, die 40 kleinsten Eigenvektoren sind in Sekunden berechnet.
+Ein $q$-NN-Graph mit 15 Nachbarn hat höchstens 291.600 Einträge, die 40 kleinsten Eigenvektoren sind in Sekunden berechnet.
 Am teuersten ist die exakte Nachbarsuche in allen 9.089 Genen (etwa $n^2 p \approx 8{,}6 \cdot 10^{11}$ Rechenoperationen); auf 50 Hauptkomponenten ist sie rund 180-mal billiger.
 
 ## 8. Fallstricke
@@ -180,7 +205,7 @@ Am teuersten ist die exakte Nachbarsuche in allen 9.089 Genen (etwa $n^2 p \appr
 - **Getrennte Teile im Graphen:** Ist eine Gruppe mit nichts anderem verbunden, bildet sie automatisch einen eigenen Cluster und „verbraucht“ einen der $k$ Eigenvektoren.
   Bei uns ist das für sehr eigenständige Tumortypen wie die akute myeloische Leukämie (LAML) gut möglich. Vorher die Zusammenhangskomponenten zählen (`scipy.sparse.csgraph.connected_components`).
 - **Ungleiche Gruppengrößen:** Ncut bevorzugt Schnitte mit ähnlichem Volumen. Große Tumortypen (Brustkrebs, über 1.000 Proben) können geteilt, kleine (Gallengang, Lymphom, unter 50) einem Nachbarn zugeschlagen werden.
-- **Nachbarzahl $k_{\mathrm{NN}}$:** Zu klein → der Graph zerfällt in viele kleine Teile. Zu groß → Kanten zwischen Gruppen, Gruppen verschmelzen.
+- **Nachbarzahl $q$:** Zu klein → der Graph zerfällt in viele kleine Teile. Zu groß → Kanten zwischen Gruppen, Gruppen verschmelzen.
 - **Zufall:** Der k-Means-Schritt und die näherungsweise Nachbarsuche hängen vom Zufallsstartwert ab; immer `random_state` setzen und mit mehreren Startwerten vergleichen.
 - **Kein Bezug zu Genen:** Die Eigenvektoren sind Koordinaten der Proben, keine Gen-Achsen. Was ein Cluster biologisch bedeutet, muss man danach eigens prüfen (zum Beispiel mittlere Expression je Cluster).
 
@@ -229,52 +254,19 @@ mit $m = 100$ entsprechend mehr; die Nachbarschaften ändern sich dabei nur weni
 
 ### 10.2 Ablauf
 
-1. **Eingabe:** `Z = np.load("data/pancanatlas/pca_scores.npy")[:, :m]` mit $m = 50$ als Standard, 20 und 100 als Vergleich.
+1. **Eingabe:** die ersten $m$ Spalten von `pca_scores.npy`, mit $m = 50$ als Standard, 20 und 100 als Vergleich.
    Nicht standardisieren: Die Varianz der Komponenten ist gerade die Information, welche Richtung wichtig ist.
-2. **Graph:** $k$-NN-Graph mit $k_{\mathrm{NN}} = 15$ (wie im UMAP-Notebook), euklidisch, Gauß-Gewichte mit lokaler Bandbreite (Abschnitt 2), symmetrisiert.
+2. **Graph:** Union-$q$-NN-Graph mit $q = 15$ (wie im UMAP-Notebook), euklidisch, Gauß-Gewichte mit fester Bandbreite $\sigma$ = Median der Abstände zum $q$-ten Nachbarn (Abschnitt 2).
+   Als Vergleich: lokale Bandbreite $\sigma_i \sigma_j$ und Mutual-$q$-NN-Graph.
    Bei $n = 9.720$ und $m = 50$ wäre auch der **vollständige** Graph mit Gauß-Gewichten machbar (380 Megabyte) und ein lehrreicher Vergleich für den Rechenaufwand.
-3. **Eigenvektoren:** normalisierte Laplace-Matrix, die kleinsten 40 bis 60 Eigenwerte berechnen und die Eigenlücke ansehen.
-4. **Cluster:** k-Means auf den normierten Eigenvektoren, $k$ aus der Eigenlücke und $k = 33$ (Zahl der Tumortypen) zum Vergleich.
+3. **Eigenvektoren:** die kleinsten 40 bis 60 Eigenwerte von $L z = \lambda D z$ (über $L_{\mathrm{sym}}$) berechnen und die Eigenlücke ansehen.
+4. **Cluster:** k-Means auf den Zeilen von $U$ wie in den Folien. $k$ kommt aus Eigenlücke und Stabilität (Abschnitt 6), **nicht** aus den Tumortypen.
+   Ein zusätzlicher Lauf mit $k = 33$ ist nur ein gekennzeichneter Vergleich.
 
-Eigene Umsetzung, durchgehend mit dünn besetzten Matrizen:
-
-```python
-import numpy as np
-from scipy.sparse import csgraph, diags
-from scipy.sparse.linalg import eigsh
-from sklearn.neighbors import kneighbors_graph
-from sklearn.cluster import KMeans
-
-Z = np.load(DATA_DIR / "pca_scores.npy")[:, :50]
-
-# Graph: 15 nächste Nachbarn, Gauß-Gewichte mit lokaler Bandbreite (Abstand zum 7. Nachbarn)
-A = kneighbors_graph(Z, n_neighbors=15, mode="distance").tocoo()
-abst = A.data.reshape(len(Z), 15)                                    # Abstände je Probe (eine Zeile pro Probe)
-sigma = np.sort(abst, axis=1)[:, 6]                                  # Abstand zum 7. Nachbarn
-A.data = np.exp(-A.data**2 / (sigma[A.row] * sigma[A.col]))
-W = A.maximum(A.T).tocsr()                                           # symmetrisieren
-
-print("Zusammenhangskomponenten:", csgraph.connected_components(W)[0])
-
-d = np.asarray(W.sum(axis=1)).ravel()
-M = diags(1 / np.sqrt(d)) @ W @ diags(1 / np.sqrt(d))               # L_sym = I − M
-ew, U = eigsh(M, k=60, which="LA")                                   # größte Eigenwerte von M = kleinste von L_sym
-ew, U = 1 - ew[::-1], U[:, ::-1]                                     # aufsteigend als Eigenwerte von L_sym
-
-k = 33
-T = U[:, :k] / np.linalg.norm(U[:, :k], axis=1, keepdims=True)      # Zeilen auf Länge 1 (Ng, Jordan, Weiss)
-cluster = KMeans(n_clusters=k, n_init=20, random_state=0).fit_predict(T)
-```
-
-Kürzer, aber mit weniger Einblick, geht es mit scikit-learn:
-
-```python
-from sklearn.cluster import SpectralClustering
-cluster = SpectralClustering(n_clusters=33, affinity="nearest_neighbors", n_neighbors=15,
-                             assign_labels="cluster_qr", random_state=0).fit_predict(Z)
-```
-
-(`affinity="nearest_neighbors"` verwendet Kantengewicht 1 und symmetrisiert mit $\tfrac12(A + A^\top)$; eigene Gewichte gehen über `affinity="precomputed"` und `fit_predict(W)`.)
+Umgesetzt wird das durchgehend mit dünn besetzten Matrizen: Nachbarsuche (`kneighbors_graph`), Zusammenhangskomponenten zählen (`connected_components`),
+Eigenvektoren mit `eigsh` (Abschnitt 7), Rückrechnung $z = D^{-1/2} u$, danach k-Means.
+scikit-learn (`SpectralClustering` mit `affinity="precomputed"` und `assign_labels="kmeans"`) rechnet intern genauso und eignet sich als Gegenprobe.
+Mit `affinity="nearest_neighbors"` verwendet es dagegen Kantengewicht 1 und symmetrisiert mit $\tfrac12(A + A^\top)$, weicht also von den Folien ab.
 
 ### 10.3 Was wir erwarten und prüfen
 
@@ -282,7 +274,8 @@ cluster = SpectralClustering(n_clusters=33, affinity="nearest_neighbors", n_neig
   die Hirntumoren (GBM, LGG) eher einen gemeinsamen.
 - Die **Karzinom-Wolke** ist auf wenigen Achsen schlecht getrennt. Mit 50 Komponenten sollte das Clustering sie trotzdem in Plattenepithelkarzinome, Verdauungstrakt, Brust und gynäkologische Tumoren aufteilen.
 - Dick- und Mastdarm (COAD, READ) landen vermutlich in **einem** Cluster, Speiseröhre und Gebärmutterhals werden vermutlich **geteilt**.
-- **Robustheit:** $m \in \{20, 50, 100\}$, $k_{\mathrm{NN}} \in \{10, 15, 30\}$, mehrere Zufallsstartwerte; jeweils eine Sache ändern und ARI zwischen den Varianten messen.
+- **Robustheit:** $m \in \{20, 50, 100\}$, $q \in \{10, 15, 30\}$, feste gegen lokale Bandbreite, Union- gegen Mutual-Graph, mehrere Zufallsstartwerte;
+  jeweils eine Sache ändern und den ARI **zwischen den Varianten** messen, nicht gegen die Tumortypen (Abschnitt 6).
 
 ## 11. Spektrales Clustering mit UMAP
 
@@ -294,8 +287,8 @@ Daraus ergeben sich drei Wege:
 | Weg | Graph für das spektrale Clustering | Bewertung |
 |---|---|---|
 | **a) UMAP-Graph** | der gewichtete Graph aus UMAP-Schritt 1 (`umap_erklaerung.md`, Abschnitt 2) direkt als $W$ | **empfohlen**: hängt nicht von der 2D-Anordnung ab, nutzt die Dichteanpassung von UMAP |
-| **b) UMAP-Bild** | $k$-NN-Graph auf den Koordinaten `umap_2d.npy` | nur zur Anschauung: Abstände im Bild sind nicht verlässlich |
-| **c) UMAP mit mehr Dimensionen** | $k$-NN-Graph auf einer UMAP-Einbettung mit z. B. 10 Dimensionen und `min_dist = 0` | Mittelweg; die Einbettung ist auf Clustering ausgelegt, aber zufallsabhängig |
+| **b) UMAP-Bild** | $q$-NN-Graph auf den Koordinaten `umap_2d.npy` | nur zur Anschauung: Abstände im Bild sind nicht verlässlich |
+| **c) UMAP mit mehr Dimensionen** | $q$-NN-Graph auf einer UMAP-Einbettung mit zum Beispiel 10 Dimensionen und `min_dist = 0` | Mittelweg; die Einbettung ist auf Clustering ausgelegt, aber zufallsabhängig |
 
 ### 11.2 Weg a: Der UMAP-Graph (empfohlen)
 
@@ -304,35 +297,23 @@ Spektrales Clustering macht dieselbe Rechnung mit $k$ statt 2 Eigenvektoren und 
 Weg a ist also „UMAP ohne die Optimierung in der Ebene“: Er übernimmt, was an UMAP gut ist (Nachbarschaften, lokale Bandbreite $\sigma_i$, unscharfe Vereinigung),
 und lässt weg, was für Messungen unzuverlässig ist (Abstände und Lage im Bild).
 
-Unterschiede zum $k$-NN-Graph aus Abschnitt 10:
+Unterschiede zum $q$-NN-Graph aus Abschnitt 10:
 
 - **Eingabe:** wie im UMAP-Notebook alle 9.089 Gene (oder als Vergleich 50 Hauptkomponenten).
-- **Gewichte:** $w_{i \to j} = \exp(-(d_{ij} - \rho_i)/\sigma_i)$ mit dem Abstand $\rho_i$ zum nächsten Nachbarn; jede Probe hat dieselbe Gewichtssumme $\log_2 k_{\mathrm{NN}}$.
+- **Gewichte:** $w_{i \to j} = \exp(-(d_{ij} - \rho_i)/\sigma_i)$ mit dem Abstand $\rho_i$ zum nächsten Nachbarn; jede Probe hat dieselbe Gewichtssumme $\log_2 q$.
   Dünne Tumortypen (zum Beispiel Nebennierenrinde) sind dadurch genauso fest verbunden wie dichte.
-- **Symmetrisieren:** $a + b - ab$ statt Mittelwert.
+- **Symmetrisieren:** unscharfe Vereinigung $a + b - ab$ statt Union-Graph mit Maximum.
 - **Nachbarsuche:** ab etwa 4.000 Proben **näherungsweise** (NN-Descent) und damit leicht zufallsabhängig.
 
-```python
-import umap
-from sklearn.cluster import SpectralClustering
+Den Graphen liefert UMAP als `graph_` nach `fit`, oder ohne das 2D-Bild direkt über `umap.umap_.fuzzy_simplicial_set`.
+Danach folgen dieselben Schritte wie in Abschnitt 10.2 (Zusammenhangskomponenten, Eigenwerte und Eigenlücke, k-Means); $k$ kommt auch hier aus Eigenlücke und Stabilität.
 
-X = np.load(DATA_DIR / "aufbereitet_matrix.npy")
-modell = umap.UMAP(n_neighbors=15, metric="euclidean", random_state=0).fit(X)
-W = modell.graph_                                                    # dünn besetzte, symmetrische Gewichtsmatrix (9.720 × 9.720)
-
-cluster = SpectralClustering(n_clusters=33, affinity="precomputed",
-                             assign_labels="cluster_qr", random_state=0).fit_predict(W)
-```
-
-`fit` berechnet zusätzlich das 2D-Bild, das wir hier nicht brauchen. Wer nur den Graphen will, kann `umap.umap_.fuzzy_simplicial_set` direkt aufrufen.
-Statt scikit-learn lässt sich auch die eigene Rechnung aus Abschnitt 10.2 ab `connected_components` verwenden; dann sieht man die Eigenwerte und die Eigenlücke.
-
-**Vergleich mit Abschnitt 10:** Der wesentliche Unterschied sind die **Gewichte** (lokale Bandbreite nach UMAP gegen Gauß mit $\sigma_i$) und die **Eingabe** (alle Gene gegen 50 Hauptkomponenten).
-Beides lässt sich getrennt prüfen: UMAP-Graph auf 50 Hauptkomponenten gegen $k$-NN-Graph auf 50 Hauptkomponenten.
+**Vergleich mit Abschnitt 10:** Der wesentliche Unterschied sind die **Gewichte** (lokale Bandbreite nach UMAP gegen Gauß mit fester Bandbreite $\sigma$) und die **Eingabe** (alle Gene gegen 50 Hauptkomponenten).
+Beides lässt sich getrennt prüfen: UMAP-Graph auf 50 Hauptkomponenten gegen $q$-NN-Graph auf 50 Hauptkomponenten.
 
 ### 11.3 Weg b: Das UMAP-Bild
 
-Man könnte den $k$-NN-Graphen auch auf den zwei Koordinaten in `umap_2d.npy` bauen. Die Cluster sähen im Bild überzeugend aus, wären aber wenig belastbar:
+Man könnte den $q$-NN-Graphen auch auf den zwei Koordinaten in `umap_2d.npy` bauen. Die Cluster sähen im Bild überzeugend aus, wären aber wenig belastbar:
 
 - Die klar getrennten Inseln entstehen **teilweise erst durch UMAP selbst** (Abstoßung, `min_dist`); das Clustering fände dann vor allem diese Inseln wieder.
 - Nur **27 %** der 15 nächsten Nachbarn aus allen Genen sind auch im Bild Nachbarn, und zwischen Zufallsstartwerten stimmen nur **51 bis 54 %** der Bild-Nachbarn überein (`notebook_umap.ipynb`, Abschnitte 4 und 5.3).
@@ -345,7 +326,7 @@ Die zwei Koordinaten eignen sich aber gut, um die Cluster aus Weg a und aus Absc
 ### 11.4 Weg c: UMAP mit mehr Dimensionen
 
 Die Entwickler von UMAP empfehlen für Clustering eine Einbettung mit **mehr als zwei Dimensionen** (etwa 10) und `min_dist = 0`, damit Proben einer Gruppe dicht zusammenrücken dürfen.
-Auf diesen Koordinaten baut man dann einen $k$-NN-Graphen wie in Abschnitt 10.
+Auf diesen Koordinaten baut man dann einen $q$-NN-Graphen wie in Abschnitt 10.
 
 - Vorteil: In 10 Dimensionen bleiben mehr Nachbarschaften erhalten als in 2; die Gruppen sind deutlich ausgeprägt.
 - Nachteil: Die Einbettung hängt vom Zufallsstartwert ab, und die Verdichtung durch `min_dist = 0` kann Gruppen künstlich trennen. Der Vergleich mehrerer Startwerte ist Pflicht.
@@ -358,7 +339,7 @@ Weg c ist eine Option, wenn Weg a zu viele kleine oder zu viele verschmolzene Cl
 |---|---|---|---|
 | Raum der Nachbarsuche | erste 50 Hauptkomponenten | alle 9.089 Gene | 2 Dimensionen |
 | Nachbarsuche | exakt | näherungsweise | exakt |
-| Gewichte | Gauß, lokale Bandbreite | UMAP ($\rho_i$, $\sigma_i$) | Gauß, lokale Bandbreite |
+| Gewichte | Gauß, feste Bandbreite | UMAP ($\rho_i$, $\sigma_i$) | Gauß, feste Bandbreite |
 | linear / nichtlinear | linear (Drehung, Abschneiden) | nichtlinear nur über die Gewichte | nichtlinear |
 | Zufall | nur k-Means | Nachbarsuche und k-Means | ganze Einbettung und k-Means |
 | Rolle | Hauptergebnis | Hauptergebnis | Vergleich und Darstellung |
@@ -366,12 +347,13 @@ Weg c ist eine Option, wenn Weg a zu viele kleine oder zu viele verschmolzene Cl
 **Vorschlag für den Aufbau** von `notebook_clustering.ipynb`:
 
 1. Daten laden (Hauptkomponenten, aufbereitete Matrix, Metadaten)
-2. Spektrales Clustering nach PCA: Graph, Eigenwerte und Eigenlücke, Cluster mit $k$ aus der Eigenlücke und $k = 33$
+2. Spektrales Clustering nach PCA: Graph, Eigenwerte und Eigenlücke, Stabilität über Teilstichproben, Cluster mit dem so gewählten $k$;
+   ein gekennzeichneter Vergleichslauf mit $k = 33$
 3. Spektrales Clustering auf dem UMAP-Graphen: ebenso
 4. Auswertung: Kreuztabellen, ARI und NMI gegen die Tumortypen, ähnliche Paare, Untertypen (Histologie, ESR1), Kontrolle nach Platte, Zentrum, Gerät
 5. Zweites Clustering-Verfahren auf derselben Eingabe zum Vergleich
 6. Rechenaufwand: Laufzeit und Speicher von dichtem und dünnem Graphen, voller und abgeschnittener Eigenzerlegung
-7. Robustheit: $m$, $k_{\mathrm{NN}}$, Zufallsstartwert, Clusterzahl
+7. Robustheit: $m$, $q$, Bandbreite, Union- gegen Mutual-Graph, Zufallsstartwert, Clusterzahl (ARI zwischen den Varianten)
 8. Zusammenfassung zur Forschungsfrage
 
 ## Literatur
