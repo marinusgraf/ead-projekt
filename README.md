@@ -32,8 +32,10 @@ Die Daten sind wegen ihrer Größe **nicht im Repository**. `notebook_aufbereitu
 | `umap_erklaerung.md` | Erklärung von UMAP: Nachbarschaftsgraph, lokale Gewichte, Symmetrisieren, spektrale Einbettung als Start, Optimierung, Parameter und was man aus dem Bild ablesen darf |
 | `notebook_umap.ipynb` | Eingabe sind alle 9.089 Gene: Welche Tumortypen ähneln sich (Nachbarschaften)? UMAP-Bild, Tumortypen, die in histologische Untertypen zerfallen, und Robustheit gegenüber Parametern, Eingabe und Zufallsstartwert |
 | `spektrales_clustering.md` | Erklärung des spektralen Clusterings (Ähnlichkeitsgraph, Laplace-Matrix, Normalized Cut, Eigenvektoren, Clusterzahl, Rechenaufwand) und wie wir es nach der Hauptkomponentenanalyse und mit UMAP anwenden |
+| `notebook_spektrales_clustering.ipynb` | Spektrales Clustering auf den ersten 50 Hauptkomponenten: Nachbarschaftsgraph, Eigenvektoren mit `eigsh`, Clusterzahl aus Eigenlücke und Stabilität (29 Cluster), welche Tumortypen gemeinsam landen, Prüfung auf Untertypen und Batch-Effekte, Ko-Clustering über viele Clusterzahlen, Rechenaufwand und Robustheit |
 
-**Reihenfolge:** zuerst `notebook_aufbereitung.ipynb` (lädt die Daten und bereitet sie auf), dann `notebook_pca.ipynb`, dann `notebook_umap.ipynb`.
+**Reihenfolge:** zuerst `notebook_aufbereitung.ipynb` (lädt die Daten und bereitet sie auf), dann `notebook_pca.ipynb`, dann `notebook_umap.ipynb` und `notebook_spektrales_clustering.ipynb`
+(beide brauchen nur die Ergebnisse der ersten beiden).
 Jedes Notebook verwendet Dateien, die die vorherigen in `data/pancanatlas/` gespeichert haben:
 
 | Datei | erzeugt von | Inhalt |
@@ -43,6 +45,7 @@ Jedes Notebook verwendet Dateien, die die vorherigen in `data/pancanatlas/` gesp
 | `aufbereitet_parameter.json` | `notebook_aufbereitung.ipynb` | Parameter der Aufbereitung, Protokoll der Schritte |
 | `pca_scores.npy`, `pca_ladungen.npy`, `pca_erklaerte_varianz.npy` | `notebook_pca.ipynb` | Koordinaten der Proben, Ladungen und erklärte Varianz der ersten 100 Hauptkomponenten |
 | `umap_2d.npy`, `nachbarn_eingabe.npy` | `notebook_umap.ipynb` | UMAP-Einbettung; die 15 nächsten Nachbarn jeder Probe im Raum aller 9.089 Gene |
+| `spektral_pca50_cluster.npy`, `spektral_pca50_einbettung.npy`, `spektral_pca50_eigenwerte.npy` | `notebook_spektrales_clustering.ipynb` | Cluster jeder Probe (29 Cluster), spektrale Einbettung (60 Eigenvektoren) und die 60 kleinsten Eigenwerte |
 
 ## Einrichtung
 
