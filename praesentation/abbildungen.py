@@ -3,8 +3,7 @@
 Aufruf aus dem Projektordner:  .venv/bin/python praesentation/abbildungen.py
 Voraussetzung: notebook_aufbereitung.ipynb, notebook_pca.ipynb und notebook_umap.ipynb wurden einmal ausgeführt
 (Binärdatei der Rohmatrix, aufbereitete Matrix, Hauptkomponenten, UMAP-Einbettung).
-Die Rechnungen folgen den Notebooks; die zusätzlichen UMAP-Varianten werden beim ersten Lauf in
-data/pancanatlas/praesentation_umap_varianten_gene.npz zwischengespeichert.
+Die Rechnungen folgen den Notebooks. Erzeugt werden nur die Abbildungen, die zwischenpraesentation.tex verwendet.
 """
 import warnings
 from pathlib import Path
@@ -14,8 +13,6 @@ import pandas as pd
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
-from scipy.sparse.linalg import svds
-from scipy.cluster.vq import kmeans2
 
 warnings.filterwarnings("ignore", message="IProgress not found")
 warnings.filterwarnings("ignore", message="n_jobs value")
@@ -79,13 +76,6 @@ GRUPPEN = {   # Farbe nach Gewebegruppe; jeder Tumortyp wird zusätzlich direkt 
     "Brust, Gebärmutter, Eierstock": (ROSA, ["BRCA", "UCEC", "UCS", "OV"]),
     "weitere": (GRAU_SERIE, ["LUAD", "MESO", "THCA", "PRAD", "TGCT", "SARC", "LAML", "DLBC", "THYM"]),
 }
-FARBE = {t: farbe for farbe, typen in GRUPPEN.values() for t in typen}
-assert len(FARBE) == 33
-
-
-def legende_gruppen(ax, **kw):
-    h = [plt.Line2D([], [], marker="o", ls="", ms=5, color=f, label=g) for g, (f, _) in GRUPPEN.items()]
-    ax.legend(handles=h, handletextpad=0.2, **kw)
 
 
 def streubild(ax, E, study, s=2.0, beschriften=True, alpha=0.55, label_size=6.2, nur=None):
@@ -142,20 +132,11 @@ Z = np.load(DATA_DIR / "pca_scores.npy")
 Vt = np.load(DATA_DIR / "pca_ladungen.npy")
 ev = np.load(DATA_DIR / "pca_erklaerte_varianz.npy")
 E = np.load(DATA_DIR / "umap_2d.npy")
-nb_ein = np.load(DATA_DIR / "nachbarn_eingabe.npy")                     # 15 nächste Nachbarn in der UMAP-Eingabe (alle Gene)
 study = meta["study"].to_numpy()
 zeile = pd.Series(np.arange(len(meta_all)), index=meta_all["barcode"]).loc[meta["barcode"]].to_numpy()   # Zeilen in X_all
 import json
 PARAMETER = json.load(open(DATA_DIR / "aufbereitet_parameter.json"))
 GESCHLECHTSGENE = PARAMETER["parameter"]["entferne_gene"]          # im Aufbereitungs-Notebook aus den Daten bestimmt
-
-
-def pca(Xc, k=50):
-    U, S, V = svds(Xc.astype(np.float64), k=k, random_state=SEED)
-    o = np.argsort(S)[::-1]
-    U, S, V = U[:, o], S[o], V[o]
-    gesamt = (Xc.astype(np.float64) ** 2).sum() / (Xc.shape[0] - 1)
-    return U * S, V, S**2 / (Xc.shape[0] - 1) / gesamt
 
 
 def nachbarn(Y, K=15):
@@ -202,62 +183,11 @@ ax.yaxis.set_major_formatter(lambda v, _: de(v))
 ax.legend(ncol=4, loc="upper right", fontsize=7, handlelength=1, handleheight=0.8, columnspacing=1.2)
 speichern(fig, "probentypen.pdf")
 
-# ================================================================ 2. Sequenziergerät: welche Tumortypen haben Proben vom älteren Gerät?
-print("2 Sequenziergerät")
-NAMEN_GA = {"UCEC": "Gebärmutterkörper (UCEC)", "COAD": "Dickdarm (COAD)", "READ": "Mastdarm (READ)"}
-plattform = meta["platform"].to_numpy()
-fig, ax = plt.subplots(figsize=(5.0, 1.45))
-y = np.arange(len(NAMEN_GA))[::-1]
-for yi, t in zip(y, NAMEN_GA):
-    m = study == t
-    n_hi, n_ga = int((m & (plattform == "HiSeq")).sum()), int((m & (plattform == "GA")).sum())
-    ax.barh(yi, n_hi, color=GRAU_SERIE, height=0.62, label="Illumina HiSeq" if yi == y[0] else None)
-    ax.barh(yi, n_ga, left=n_hi, color=ORANGE, height=0.62, label="Genome Analyzer (älter)" if yi == y[0] else None)
-    ax.text(n_hi + n_ga + 8, yi, f"{de(n_ga)} von {de(n_hi + n_ga)} vom älteren Gerät", va="center", fontsize=6.6, color=TEXT)
-    print(f"  {t}: {n_ga} von {n_hi + n_ga} vom älteren Gerät")
-ax.set_yticks(y, list(NAMEN_GA.values()))
-ax.tick_params(axis="y", length=0)
-ax.set_xlim(0, 800)
-ax.set_xticks([])
-ax.grid(False)
-ax.spines["bottom"].set_visible(False)
-ax.legend(loc="lower right", fontsize=6.6, handlelength=1)
-speichern(fig, "geraet.pdf")
-print(f"  Proben vom älteren Gerät insgesamt: {(plattform == 'GA').sum()}")
-
-# ================================================================ 3. Fehlende Werte
-print("3 Fehlende Werte")
+# ================================================================ 3. Gene mit fehlenden Werten (für die folgenden Abbildungen)
+print("3 Gene mit fehlenden Werten")
 X_sel = X_all[zeile]                                     # Proben des Standardlaufs, alle Gene, Rohwerte
 nan = np.isnan(X_sel)
 nan_gen = nan.any(axis=0)
-zeilen = []
-for t in pd.unique(study):
-    m = study == t
-    alle = nan[m].all(axis=0)
-    teil = nan[m].any(axis=0) & ~alle
-    if alle.sum() + teil.sum() > 0:
-        zeilen.append((t, alle.sum(), teil.sum(), m.sum()))
-fw = pd.DataFrame(zeilen, columns=["typ", "alle", "teil", "n"]).set_index("typ")
-fw = fw.loc[(fw["alle"] + fw["teil"]).sort_values().index]
-NAMEN_FW = {"LAML": "Leukämie (LAML)", "STAD": "Magen (STAD)", "ESCA": "Speiseröhre (ESCA)", "OV": "Eierstock (OV)",
-            "PRAD": "Prostata (PRAD)", "UCEC": "Gebärmutterkörper (UCEC)", "COAD": "Dickdarm (COAD)", "READ": "Mastdarm (READ)"}
-fig, ax = plt.subplots(figsize=(5.0, 2.3))
-y = np.arange(len(fw))
-ax.barh(y, fw["alle"], color=BLAU, height=0.62, label="Wert fehlt bei allen Proben des Typs", edgecolor="white", linewidth=0.5)
-ax.barh(y, fw["teil"], left=fw["alle"], color=GELB, height=0.62, label="Wert fehlt bei einem Teil der Proben",
-        edgecolor="white", linewidth=0.5)
-ax.set_yticks(y, [NAMEN_FW[t] for t in fw.index])
-ax.tick_params(axis="y", length=0)
-ax.grid(axis="x")
-ax.grid(axis="y", visible=False)
-ax.xaxis.set_major_formatter(lambda v, _: de(v))
-ax.set_xlabel("Gene mit fehlenden Werten")
-for i, (t, r) in enumerate(fw.iterrows()):
-    ax.text(r["alle"] + r["teil"] + 40, i, de(r["alle"] + r["teil"]), va="center", fontsize=6.8, color=TEXT)
-ax.set_xlim(0, fw[["alle", "teil"]].sum(axis=1).max() * 1.12)
-ax.legend(loc="lower right", fontsize=6.8, handlelength=1)
-speichern(fig, "fehlende_werte.pdf")
-print(f"  Gene mit fehlenden Werten: {nan_gen.sum()}")
 
 # ================================================================ 4. Werte vor und nach der Log-Transformation
 print("4 Log-Transformation")
@@ -302,8 +232,6 @@ def verteilung(werte, mittel, varianz, log, name):
     speichern(fig, name)
     print(f"  {name}: Top-50-Anteil an der Gesamtvarianz {anteil:.1%}")
 
-
-verteilung(R[stich].ravel(), R.mean(axis=0), R.var(axis=0), False, "werte_roh.pdf")
 
 # nur die Verteilung der Einträge (Folie „Die Werte vor der Transformation“)
 werte = R[stich].ravel()
@@ -369,7 +297,6 @@ print("5 Genauswahl")
 sym_ok = symbol[~nan_gen]
 anteil = pd.DataFrame(L > 0).groupby(study).mean().max(axis=0).to_numpy()
 var = L.var(axis=0)
-mittel_zwei = np.array([L[:, list(sym_ok).index(g_)].mean() for g_ in ["ALB", "SERPINC1"]])   # für das Beispiel zur Hauptkomponentenanalyse
 filt = (anteil >= 0.5) & (var > 0)
 geschlecht = np.isin(sym_ok, GESCHLECHTSGENE)
 v = np.sort(var[filt & ~geschlecht])[::-1]
@@ -419,50 +346,6 @@ eta_nachher = max(eta2(innerhalb(Z[:, j], study), gender) for j in range(20))
 print(f"  über Schwelle: {list(top.index[top > 0.4])}; eta² Geschlecht nachher max {eta_nachher:.2%}")
 print(f"  Gene des Y-Chromosoms im Datensatz nach B1: {[g for g in ['RPS4Y1', 'DDX3Y', 'KDM5D', 'PRKY', 'NLGN4Y'] if g in set(sym_ok)]}")
 
-# ================================================================ 7. Störgrößen: Tumortyp gegen Platte (notebook_aufbereitung.ipynb, Abschnitt 7)
-print("7 Störgrößen")
-rng = np.random.default_rng(SEED)
-platte = meta["plate"].to_numpy()
-platte_zufall = meta.groupby("study")["plate"].transform(lambda s: rng.permutation(s.to_numpy())).to_numpy()
-x = np.arange(1, 21)
-e_typ = [eta2(Z[:, j], study) for j in range(20)]
-e_pl = [eta2(innerhalb(Z[:, j], study), platte) for j in range(20)]
-e_zu = [eta2(innerhalb(Z[:, j], study), platte_zufall) for j in range(20)]
-e_ge = [eta2(innerhalb(Z[:, j], study), gender) for j in range(20)]
-fig, ax = plt.subplots(figsize=(5.6, 2.1))
-ax.plot(x, e_typ, color=BLAU, lw=2, marker="o", ms=3.5, label="Tumortyp")
-ax.plot(x, e_pl, color=ORANGE, lw=2, marker="o", ms=3.5, label="Platte (innerhalb der Tumortypen)")
-ax.plot(x, e_zu, color=ORANGE, lw=1.2, ls=(0, (3, 2)), label="Platte, zufällig vertauscht")
-ax.plot(x, e_ge, color=GRAU_SERIE, lw=1.5, marker="o", ms=2.5, label="Geschlecht (innerhalb der Tumortypen)")
-ax.set_xticks(x)
-ax.set_xlabel("Hauptkomponente")
-ax.set_ylabel(r"erklärter Anteil $\eta^2$")
-ax.set_ylim(0, 1)
-ax.yaxis.set_major_formatter(lambda v_, _: prozent(v_))
-ax.legend(fontsize=6.6, loc="center left", bbox_to_anchor=(1.0, 0.5))
-speichern(fig, "stoergroessen.pdf")
-
-# Plattenachse innerhalb des Brustkrebses
-b = study == "BRCA"
-Zb, Vb, evb = pca(Xc[b] - Xc[b].mean(axis=0), k=10)
-pl_b = platte[b]
-j_pl = int(np.argmax([eta2(Zb[:, j], pl_b) for j in range(10)]))
-mittel = pd.Series(Zb[:, j_pl]).groupby(pl_b).agg(["mean", "size"])
-gross = mittel[mittel["size"] >= 15].sort_values("mean")
-fig, ax = plt.subplots(figsize=(5.8, 1.95))
-daten = [Zb[pl_b == q, j_pl] for q in gross.index]
-bp = ax.boxplot(daten, showfliers=False, widths=0.6, patch_artist=True,
-                medianprops=dict(color=TEXT, lw=1), whiskerprops=dict(color=MUTED, lw=0.8), capprops=dict(color=MUTED, lw=0.8),
-                boxprops=dict(facecolor="#d6e6f7", edgecolor=BLAU, lw=0.8))
-for i, d in enumerate(daten):
-    ax.scatter(np.full(len(d), i + 1) + rng.uniform(-0.15, 0.15, len(d)), d, s=2, alpha=0.5, color=BLAU, linewidths=0)
-ax.set_xticks(range(1, len(gross) + 1), gross.index, rotation=90, fontsize=6)
-ax.tick_params(axis="x", length=0)
-ax.set_xlabel("Platte (mindestens 15 Proben)")
-ax.set_ylabel(f"Hauptkomponente {j_pl + 1}")
-speichern(fig, "platte_brustkrebs.pdf")
-print(f"  Brustkrebs: HK {j_pl + 1} ({evb[j_pl]:.1%}), Platte erklärt {eta2(Zb[:, j_pl], pl_b):.0%}")
-
 # ================================================================ PCA
 print("9 Hauptkomponentenanalyse")
 cum = np.cumsum(ev)
@@ -482,54 +365,6 @@ a2.set_ylim(0, 100)
 a2.yaxis.set_major_formatter(lambda v_, _: de(v_) + " %")
 fig.tight_layout(w_pad=2)
 speichern(fig, "pca_varianz.pdf")
-
-# Idee der Hauptkomponentenanalyse: Projektion auf eine Richtung (Länge 1), Varianz der Projektion vergleichen
-var_gen = Xc.astype(np.float64).var(axis=0, ddof=1)
-T_gesamt = var_gen.sum()
-r_zuf = np.random.default_rng(SEED).normal(size=Xc.shape[1])
-r_zuf /= np.linalg.norm(r_zuf)
-j_max = int(np.argmax(var_gen))
-RICHTUNGEN = [("eine zufällige Richtung", Xc.astype(np.float64) @ r_zuf),
-              (f"das Gen mit der größten Varianz ({genes['name'].iloc[j_max]})", Xc[:, j_max].astype(np.float64))]
-fig, axes = plt.subplots(3, 1, figsize=(5.9, 1.85), sharex=True)
-rng_i = np.random.default_rng(SEED)
-farben_i = np.array([FARBE[t] for t in study])
-for ax, (titel, proj) in zip(axes, RICHTUNGEN):
-    ax.scatter(proj, rng_i.uniform(-1, 1, len(proj)), s=1.2, c=farben_i, alpha=0.6, linewidths=0, rasterized=True)
-    v_ = proj.var(ddof=1)
-    ax.set_title(titel, loc="left", fontsize=7, pad=2)
-    ax.text(1.0, 0.5, f"Varianz {de(v_, 1)}\n= {de(100 * v_ / T_gesamt, 2)} % von T",
-            transform=ax.transAxes, ha="left", va="center", fontsize=6.8, color=TEXT)
-for ax in axes:
-    ax.set_yticks([]); ax.set_ylim(-1.6, 1.6)
-    ax.spines["left"].set_visible(False)
-    ax.grid(False)
-axes[2].set_title("gesucht: eine gewichtete Kombination aller Gene mit möglichst großer Varianz", loc="left", fontsize=7, pad=2,
-                  color=BLAU)
-axes[2].text(0.5, 0.5, "?", transform=axes[2].transAxes, ha="center", va="center", fontsize=14, color=BLAU, fontweight="semibold")
-axes[-1].set_xlabel("Koordinate auf der Richtung (Score)")
-axes[-1].tick_params(labelsize=6.5)
-fig.tight_layout(h_pad=0.4)
-speichern(fig, "pca_idee.pdf")
-print(f"  totale Varianz T = {T_gesamt:.0f}; zufällig {RICHTUNGEN[0][1].var(ddof=1):.2f}, bestes Gen {var_gen[j_max]:.1f}")
-
-# Hauptkomponente 1 allein: Verteilung pro Tumortyp, sortiert nach dem Median
-pc1 = pd.Series(Z[:, 0]).groupby(study)
-reihe = pc1.median().sort_values().index.tolist()
-fig, ax = plt.subplots(figsize=(5.9, 2.1))
-bp = ax.boxplot([Z[study == t, 0] for t in reihe], widths=0.65, patch_artist=True, showfliers=False,
-                medianprops=dict(color=TEXT, lw=1), whiskerprops=dict(color=MUTED, lw=0.6), capprops=dict(color=MUTED, lw=0.6))
-for box, t in zip(bp["boxes"], reihe):
-    box.set(facecolor=FARBE[t], edgecolor=FARBE[t], alpha=0.85)
-ax.axhline(0, color=HELLGRAU, lw=0.6, zorder=0)
-ax.set_xticks(np.arange(1, len(reihe) + 1), reihe, rotation=90, fontsize=6.3)
-ax.tick_params(axis="x", length=0)
-ax.set_ylabel(f"Hauptkomponente 1 ({prozent(ev[0])})", fontsize=7)
-ax.tick_params(axis="y", labelsize=6)
-ax.grid(axis="x", visible=False)
-legende_gruppen(ax, loc="upper left", fontsize=6, ncol=2)
-speichern(fig, "pca_1.pdf")
-print("  Median Hauptkomponente 1:", pc1.median().sort_values().round(0).to_dict())
 
 # Hauptkomponenten 1+2 und 3+4: farbig nur die Tumortypen, die diese zwei Achsen abspalten
 # Kriterium: mindestens 45 % der 15 nächsten Nachbarn (in den zwei Achsen) aus dem eigenen Typ
@@ -631,75 +466,8 @@ ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.21), ncol=2, fontsize=6.4,
 speichern(fig, "zwei_gene.pdf")
 print(f"  ALB/SERPINC1: Korrelation {np.corrcoef(G2.T)[0, 1]:.2f}, erste Achse {anteil1:.1%}")
 
-# Rechenaufwand: alle paarweisen Abstände kosten pro Paar so viele Rechenschritte, wie es Dimensionen gibt
-n_tum = Xc.shape[0]
-paare = n_tum * (n_tum - 1) // 2
-DIMS = [(Xc.shape[1], f"alle {de(Xc.shape[1])} Gene"), (100, "100 Dimensionen"), (10, "10 Dimensionen"), (2, "2 Dimensionen")]
-fig, ax = plt.subplots(figsize=(2.7, 2.3))
-y = np.arange(len(DIMS))[::-1]
-for yi, (d, name) in zip(y, DIMS):
-    schritte = paare * d / 1e9
-    ax.barh(yi, schritte, color=BLAU if d == Xc.shape[1] else ORANGE, height=0.7)
-    text = de(schritte) if schritte >= 10 else de(schritte, 1) if schritte >= 1 else de(schritte, 2)
-    ax.text(schritte + paare * Xc.shape[1] / 1e9 * 0.02, yi, text + " Milliarden", va="center", fontsize=7.5,
-            color=TEXT, fontweight="semibold" if d == Xc.shape[1] else "normal")
-ax.set_yticks(y, [name for _, name in DIMS])
-ax.tick_params(axis="y", length=0)
-ax.set_xticks([])
-ax.set_xlim(0, paare * Xc.shape[1] / 1e9 * 1.6)
-ax.grid(False)
-ax.spines["bottom"].set_visible(False)
-ax.set_title(f"Rechenschritte für alle {de(paare / 1e6)} Millionen Paare", loc="left")
-speichern(fig, "rechenaufwand.pdf")
-
-# Hauptkomponentenanalyse Schritt für Schritt an denselben zwei Genen
-roh2 = G2 + mittel_zwei                                                            # log2-Werte vor dem Zentrieren
-score = G2 @ richtung
-fig, axes = plt.subplots(1, 3, figsize=(5.9, 2.05), gridspec_kw={"width_ratios": [1, 1, 1.15]})
-for ax, D_, titel in [(axes[0], roh2, "1. Zentrieren"), (axes[1], G2, "2. Achsen finden")]:
-    ax.scatter(D_[~leber, 0], D_[~leber, 1], s=0.8, color=GRAU_SERIE, alpha=0.35, linewidths=0, rasterized=True)
-    ax.scatter(D_[leber, 0], D_[leber, 1], s=1.2, color=ORANGE, alpha=0.6, linewidths=0, rasterized=True)
-    ax.set_title(titel, loc="left")
-    ax.set_aspect("equal", adjustable="datalim")
-    ax.tick_params(labelsize=5.5)
-    ax.set_xlabel("Albumin (ALB)", fontsize=6.2)
-axes[0].set_ylabel("Antithrombin (SERPINC1)", fontsize=6.2)
-m0 = mittel_zwei
-axes[0].plot(*m0, marker="+", ms=9, mew=1.6, color=BLAU)
-axes[0].annotate("Mittelwert", m0, xytext=(m0[0] + 4, m0[1] - 5), fontsize=5.8, color=BLAU,
-                 arrowprops=dict(arrowstyle="-", color=BLAU, lw=0.6))
-axes[1].axhline(0, color=HELLGRAU, lw=0.5)
-axes[1].axvline(0, color=HELLGRAU, lw=0.5)
-zweite = np.array([-richtung[1], richtung[0]])
-axes[1].annotate("", xy=richtung * 16, xytext=(0, 0), arrowprops=dict(arrowstyle="-|>", color=BLAU, lw=1.6))
-axes[1].annotate("", xy=zweite * 6, xytext=(0, 0), arrowprops=dict(arrowstyle="-|>", color=TEXT, lw=1.2))
-axes[1].text(*(richtung * 16 + np.array([-0.5, 1.5])), f"Achse 1\n{prozent(anteil1)}", fontsize=5.8, color=BLAU, ha="right", va="bottom", fontweight="semibold")
-axes[1].text(*(zweite * 6 + np.array([-0.5, 0.5])), f"Achse 2\n{prozent(1 - anteil1)}", fontsize=5.8, color=TEXT, ha="right", va="bottom")
-a3 = axes[2]
-rng_s = np.random.default_rng(SEED)
-a3.scatter(score[~leber], rng_s.uniform(-1, 1, (~leber).sum()), s=0.8, color=GRAU_SERIE, alpha=0.35, linewidths=0, rasterized=True)
-a3.scatter(score[leber], rng_s.uniform(-1, 1, leber.sum()), s=1.2, color=ORANGE, alpha=0.6, linewidths=0, rasterized=True)
-a3.set_ylim(-3.2, 1.6)
-a3.set_yticks([])
-a3.spines["left"].set_visible(False)
-a3.grid(False)
-a3.set_title("3. Score: eine Zahl pro Tumor", loc="left")
-a3.set_xlabel("Score auf Achse 1", fontsize=6.2)
-a3.tick_params(labelsize=5.5)
-gew = f"Score = {de(richtung[0], 2)} · ALB + {de(richtung[1], 2)} · SERPINC1"
-a3.text(0.5, 0.06, gew, transform=a3.transAxes, ha="center", va="bottom", fontsize=5.9, color=BLAU)
-fig.tight_layout(w_pad=1.0)
-speichern(fig, "pca_schritte.pdf")
-print(f"  Ladungen Achse 1: ALB {richtung[0]:.2f}, SERPINC1 {richtung[1]:.2f}; Mittelwerte {m0.round(2)}")
-
 # ================================================================ UMAP
 print("10 UMAP")
-fig, ax = plt.subplots(figsize=(5.8, 3.1))
-streubild(ax, E, study, s=3.0, alpha=0.5, label_size=6.8)
-ohne_achsen(ax)
-legende_gruppen(ax, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=6, fontsize=6.3, columnspacing=0.8)
-speichern(fig, "umap.pdf")
-
 # Ziel der Dimensionsreduktion: vorher Tabelle ohne sichtbare Struktur, nachher Bild mit Gruppen
 fig = plt.figure(figsize=(5.9, 2.55))
 a1 = fig.add_axes([0.0, 0.08, 0.36, 0.8])
@@ -757,164 +525,4 @@ max_r = np.abs(C_r).max(axis=0)
 del S_r, C_r
 print("  Anteil der Gene mit einem Partner |r| >=", {t: round(float((max_r >= t).mean()), 3) for t in [0.5, 0.6, 0.7, 0.8, 0.9]})
 
-# Beispiel aus den Daten: mittlerer quadrierter Abstand eines Paares = Variation innerhalb beider Typen (Sockel)
-# + quadrierter Abstand der Typmittelwerte (Signal)
-def innen(t):
-    Y_ = Xc[study == t].astype(np.float64)
-    return ((Y_ - Y_.mean(axis=0)) ** 2).sum() / (len(Y_) - 1)
-def mitte(t):
-    return Xc[study == t].astype(np.float64).mean(axis=0)
-PAARE_B = [("LIHC", "LIHC", "zwei Lebertumoren"), ("COAD", "READ", "Dickdarm und Mastdarm"),
-           ("LUAD", "LUSC", "Lunge: Adeno- und Plattenepithelkarzinom"), ("LIHC", "BRCA", "Leber und Brust")]
-zeilen_b = []
-for a_, b_, name_b in PAARE_B:
-    sockel = innen(a_) + innen(b_) if a_ != b_ else 2 * innen(a_)
-    signal = 0.0 if a_ == b_ else float(((mitte(a_) - mitte(b_)) ** 2).sum())
-    zeilen_b.append((name_b, sockel, signal))
-    print(f"  {name_b}: Sockel {sockel:.0f}, Signal {signal:.0f}, Anteil Signal {signal / (sockel + signal):.1%}, "
-          f"Abstand {np.sqrt(sockel + signal):.0f}")
-fig, ax = plt.subplots(figsize=(5.6, 1.6))
-y_b = np.arange(len(zeilen_b))[::-1]
-for y_, (name_b, sockel, signal) in zip(y_b, zeilen_b):
-    ax.barh(y_, sockel, color=GRAU_SERIE, height=0.62, label="innerhalb der Typen (Sockel)" if y_ == y_b[0] else None)
-    ax.barh(y_, signal, left=sockel, color=BLAU, height=0.62, label="zwischen den Typen (Signal)" if y_ == y_b[-1] else None)
-    ax.text(sockel / 2, y_, prozent(sockel / (sockel + signal)), ha="center", va="center", fontsize=6.5, color="white", fontweight="semibold")
-    if signal / (sockel + signal) > 0.1:
-        ax.text(sockel + signal / 2, y_, prozent(signal / (sockel + signal)), ha="center", va="center", fontsize=6.5, color="white", fontweight="semibold")
-ax.set_yticks(y_b, [z[0] for z in zeilen_b], fontsize=7)
-ax.tick_params(axis="y", length=0)
-ax.xaxis.set_major_formatter(lambda v, _: de(v))
-ax.set_xlabel("quadrierter Abstand, Mittel über alle Paare von Tumoren", fontsize=6.5)
-ax.tick_params(axis="x", labelsize=6)
-ax.grid(axis="y", visible=False)
-ax.legend(loc="upper right", fontsize=6.2, handlelength=1)
-speichern(fig, "beispiel_rauschen.pdf")
-
-# Abstände im Raum aller Gene: relativ zum mittleren Abstand jedes Tumors, getrennt nach gleichem und anderem Tumortyp
-rng_a = np.random.default_rng(SEED)
-i_a = rng_a.choice(len(Xc), 500, replace=False)
-Y_a = Xc.astype(np.float64)
-sq_a = (Y_a**2).sum(axis=1)
-d_a = np.sqrt(np.maximum(sq_a[i_a][:, None] - 2 * Y_a[i_a] @ Y_a.T + sq_a[None], 0))
-d_a[np.arange(len(i_a)), i_a] = np.nan
-r_a = d_a / np.nanmedian(d_a, axis=1)[:, None]
-gleich_a = study[None, :] == study[i_a][:, None]
-ok_a = ~np.isnan(r_a)
-fig, ax = plt.subplots(figsize=(3.4, 2.4))
-bins = np.linspace(0, 2, 81)
-ax.hist(r_a[ok_a & ~gleich_a], bins=bins, density=True, color=GRAU_SERIE, alpha=0.6, label="anderer Tumortyp")
-ax.hist(r_a[ok_a & gleich_a], bins=bins, density=True, color=BLAU, alpha=0.75, label="gleicher Tumortyp")
-naechster = np.nanmin(r_a, axis=1).mean()
-ax.axvline(naechster, color=ORANGE, lw=1.2)
-ax.text(naechster - 0.03, ax.get_ylim()[1] * 0.97, "nächster\nNachbar\n(Mittel)", color=ORANGE, fontsize=6.2, ha="right", va="top")
-ax.set_xlim(0, 2)
-ax.set_yticks([])
-ax.spines["left"].set_visible(False)
-ax.set_xlabel("Abstand relativ zum mittleren Abstand des Tumors")
-ax.legend(loc="upper right", fontsize=6.2, handlelength=1)
-speichern(fig, "abstaende.pdf")
-print(f"  Abstände (alle Gene): gleicher Typ Median {np.median(r_a[ok_a & gleich_a]):.2f}, anderer Typ {np.median(r_a[ok_a & ~gleich_a]):.2f}, "
-      f"nächster Nachbar {naechster:.2f}, 5-95 % {np.nanpercentile(r_a, [5, 95]).round(2)}")
-print(f"  Nachbarn aus demselben Typ mit allen Genen: {pd.Series((study[nachbarn(Xc)] == study[:, None]).mean(axis=1)).groupby(study).mean().mean():.3f}")
-
-# Nachbarschaft: Anteil der 15 nächsten Nachbarn (alle Gene, wie die UMAP-Eingabe) pro Paar von Tumortypen
-TYPEN = [t for typen in [GRUPPEN[g][1] for g in GRUPPEN] for t in typen]
-paare = pd.crosstab(np.repeat(study, nb_ein.shape[1]), study[nb_ein.ravel()], normalize="index").loc[TYPEN, TYPEN]
-eigen = pd.Series((study[nb_ein] == study[:, None]).mean(axis=1)).groupby(study).mean().sort_values()
-fig, ax = plt.subplots(figsize=(5.8, 1.9))
-ax.bar(eigen.index, eigen * 100, color=[FARBE[t] for t in eigen.index], width=0.72)
-ax.axhline(eigen.mean() * 100, color=MUTED, lw=0.8, ls=(0, (3, 2)))
-ax.text(-0.4, eigen.mean() * 100 + 2, f"Mittel {prozent(eigen.mean())}", fontsize=6.5, color=MUTED, va="bottom")
-ax.set_xlim(-0.7, 32.7)
-ax.set_ylim(0, 100)
-ax.tick_params(axis="x", labelrotation=90, length=0, labelsize=6.5)
-ax.yaxis.set_major_formatter(lambda v_, _: de(v_) + " %")
-ax.set_ylabel("Nachbarn aus\ndemselben Tumortyp")
-legende_gruppen(ax, loc="upper center", bbox_to_anchor=(0.5, -0.32), ncol=6, fontsize=6.2, columnspacing=0.8)
-speichern(fig, "eigener_anteil.pdf")
-
-ARTEN = {"gleiches Organ": (BLAU, [("READ", "COAD"), ("GBM", "LGG"), ("COAD", "READ"), ("UCS", "UCEC"), ("KICH", "KIRC"),
-                                   ("LGG", "GBM"), ("KIRP", "KIRC"), ("LUSC", "LUAD")]),
-         "gleiches Gewebe, anderes Organ": (ORANGE, [("ESCA", "STAD"), ("ESCA", "HNSC"), ("STAD", "ESCA"), ("ESCA", "LUSC"), ("CESC", "HNSC")]),
-         "gemeinsame Entwicklungsherkunft": (AQUA, [("CHOL", "LIHC"), ("UCS", "OV"), ("CESC", "UCEC")])}
-fig, ax = plt.subplots(figsize=(4.3, 2.75))
-y, beschr = 0, []
-for art, (farbe, liste) in ARTEN.items():
-    werte = [(a_, b_, paare.loc[a_, b_]) for a_, b_ in liste]
-    for i, (a_, b_, w_) in enumerate(werte):
-        ax.barh(-y, w_ * 100, color=farbe, height=0.72, label=art if i == 0 else None)
-        ax.text(w_ * 100 + 1, -y, prozent(w_), va="center", fontsize=6.3, color=TEXT)
-        beschr.append((-y, f"{a_} → {b_}"))
-        y += 1
-    y += 0.6
-ax.set_yticks([p_ for p_, _ in beschr], [t_ for _, t_ in beschr], fontsize=6.6)
-ax.tick_params(axis="y", length=0)
-ax.set_xticks([])
-ax.grid(False)
-ax.spines["bottom"].set_visible(False)
-ax.set_xlim(0, 80)
-ax.legend(loc="lower right", fontsize=6.6, handlelength=1)
-speichern(fig, "paare.pdf")
-print(f"  Anteil eigener Typ im Mittel {eigen.mean():.1%}")
-
-# Untertypen: Speiseröhre und Gebärmutterhals nach Histologie, Brustkrebs nach ESR1
-histologie = meta["patient"].map(cdr["histological_type"]).astype(str).to_numpy()
-platten_epi = np.char.find(histologie.astype(str), "Squamous") >= 0
-esr1 = Xc[:, genes.index[genes["name"] == "ESR1"][0]]
-fig, axes = plt.subplots(1, 3, figsize=(5.9, 2.15))
-for ax, t, titel in [(axes[0], "ESCA", "Speiseröhre (ESCA)"), (axes[1], "CESC", "Gebärmutterhals (CESC)")]:
-    m = study == t
-    ax.scatter(E[~m, 0], E[~m, 1], s=0.6, color=HELLGRAU, linewidths=0, rasterized=True)
-    ax.scatter(E[m & platten_epi, 0], E[m & platten_epi, 1], s=3.5, color=BLAU, linewidths=0, label="Plattenepithelkarzinom")
-    ax.scatter(E[m & ~platten_epi, 0], E[m & ~platten_epi, 1], s=3.5, color=ORANGE, linewidths=0, label="Adenokarzinom und andere")
-    ax.set_title(titel, loc="left")
-    ohne_achsen(ax)
-axes[0].legend(loc="upper center", bbox_to_anchor=(1.05, -0.02), ncol=2, fontsize=6.5, markerscale=2.2, handletextpad=0.1)
-m = study == "BRCA"
-axes[2].scatter(E[~m, 0], E[~m, 1], s=0.6, color=HELLGRAU, linewidths=0, rasterized=True)
-sc = axes[2].scatter(E[m, 0], E[m, 1], s=3.5, c=esr1[m], cmap="Blues", vmin=-6, vmax=6, linewidths=0)
-axes[2].set_title("Brust (BRCA): Östrogenrezeptor", loc="left")
-ohne_achsen(axes[2])
-cb = fig.colorbar(sc, ax=axes[2], orientation="horizontal", shrink=0.7, pad=0.02, aspect=25)
-cb.ax.tick_params(labelsize=5.5)
-cb.set_label("ESR1 (log2, zentriert)", fontsize=6)
-speichern(fig, "untertypen.pdf")
-
-# Robustheit: n_neighbors × min_dist (wie notebook_umap.ipynb, Abschnitt 5.1) und Zufallsstartwert
-CACHE = DATA_DIR / "praesentation_umap_varianten_gene.npz"
-varianten = [(k, d) for k in [5, 15, 50] for d in [0.1, 0.5]]
-if CACHE.exists():
-    cache = dict(np.load(CACHE))
-else:
-    import umap
-    Y = Xc.astype(np.float32)                                    # Eingabe wie im Notebook: alle Gene
-    cache = {}
-    for k, d in varianten:
-        print(f"  UMAP n_neighbors={k}, min_dist={d}")
-        cache[f"k{k}_d{d}"] = umap.UMAP(n_components=2, n_neighbors=k, min_dist=d, random_state=SEED).fit_transform(Y)
-    for seed in [1, 2]:
-        print(f"  UMAP Zufallsstartwert {seed}")
-        cache[f"seed{seed}"] = umap.UMAP(n_components=2, n_neighbors=15, min_dist=0.5, random_state=seed).fit_transform(Y)
-    np.savez(CACHE, **cache)
-
-fig, axes = plt.subplots(2, 3, figsize=(5.8, 3.05))
-for (k, d), ax in zip([(k, d) for d in [0.1, 0.5] for k in [5, 15, 50]], axes.ravel()):
-    streubild(ax, cache[f"k{k}_d{d}"], study, s=0.5, beschriften=False, alpha=0.6)
-    ohne_achsen(ax)
-    ax.set_title(f"n_neighbors = {k}, min_dist = {de(d, 1)}", fontsize=6.5, fontweight="normal",
-                 color=TEXT if (k, d) != (15, 0.5) else BLAU)
-fig.tight_layout(h_pad=0.4, w_pad=0.4)
-speichern(fig, "umap_parameter.pdf")
-
-fig, axes = plt.subplots(1, 3, figsize=(5.8, 1.95))
-for ax, (seed, Ei) in zip(axes, [(0, E), (1, cache["seed1"]), (2, cache["seed2"])]):
-    streubild(ax, Ei, study, s=0.5, beschriften=False, alpha=0.6)
-    for t in ["PRAD", "LIHC", "BRCA"]:
-        x_, y_ = np.median(Ei[study == t], axis=0)
-        ax.annotate(t, (x_, y_), fontsize=6, ha="center", va="center", fontweight="semibold", color=TEXT,
-                    bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.8))
-    ohne_achsen(ax)
-    ax.set_title(f"Zufallsstartwert {seed}", fontsize=6.8, fontweight="normal")
-fig.tight_layout(w_pad=0.4)
-speichern(fig, "umap_startwert.pdf")
 print("fertig")
