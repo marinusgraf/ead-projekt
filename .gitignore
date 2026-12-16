@@ -19,3 +19,6 @@ data/
 *.vrb
 *.synctex.gz
 praesentation/context.md
+
+# Lokale Folien-PDFs
+slides/
