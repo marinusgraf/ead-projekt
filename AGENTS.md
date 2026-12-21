@@ -24,7 +24,8 @@ Vorgegeben bzw. vereinbart: Hauptkomponentenanalyse (PCA) plus ein weiteres Verf
 | Zwischenpräsentation | gehalten | `praesentation/` |
 | Spektrales Clustering: Erklärung, Bezug zur Forschungsfrage, Entscheidungen | fertig | `spektrales_clustering/` |
 | Spektrales Clustering auf den ersten 50 PCs | fertig | `notebook_spektrales_clustering.ipynb` |
-| **Spektrales Clustering auf dem UMAP-Graphen, zweites Clustering-Verfahren** | **offen, nächster Schritt** | siehe offene Fragen in `notebook_spektrales_clustering.ipynb` |
+| Zweites Clustering-Verfahren: hierarchisches Clustering (Ward) auf den ersten 50 PCs | fertig | `notebook_hierarchisches_clustering.ipynb`, `hierarchisches_clustering/` |
+| **Spektrales Clustering auf dem UMAP-Graphen** | **offen, nächster Schritt** | `spektrales_clustering/04_umap.md` |
 | Robustheit: Standardisieren (C4), Genanzahl (D2), Zahl der PCs (F1), Abstandsmaß (F2) | offen | siehe „Offene Fragen“ in den Notebooks |
 
 ## Aufbau des Repositorys
@@ -38,6 +39,8 @@ notebook_aufbereitung.ipynb    Download, Metadaten, Funktion aufbereiten(...), P
 notebook_pca.ipynb             abgeschnittene SVD (100 PCs), erklärte Varianz, Deutung der Achsen über Ladungen
 notebook_umap.ipynb            k-NN-Nachbarschaft in allen 9.089 Genen, UMAP-Bild, Untertypen, Robustheit
 notebook_spektrales_clustering.ipynb  spektrales Clustering auf 50 PCs (q = 15, k = 29), gemischte Cluster, Ko-Clustering, Rechenaufwand, Robustheit
+hierarchisches_clustering/     01_verfahren.md (hierarchisches Clustering allgemein: Linkage, Ward, Wahl von k, Rechenaufwand)
+notebook_hierarchisches_clustering.ipynb  Ward auf 50 PCs (k = 13 und 29), Dendrogramm, Vergleich mit dem spektralen Clustering
 praesentation/
   zwischenpraesentation.tex    Beamer-Folien (LuaLaTeX, Fira Sans), deutsch
   zwischenpraesentation.pdf    kompilierte Folien (trotz *.pdf in .gitignore absichtlich eingecheckt)
@@ -56,6 +59,7 @@ Die Notebooks bauen streng aufeinander auf und tauschen Dateien über `data/panc
 2. `notebook_pca.ipynb` → `pca_scores.npy` ($9.720 \times 100$), `pca_ladungen.npy` ($100 \times 9.089$), `pca_erklaerte_varianz.npy`
 3. `notebook_umap.ipynb` → `umap_2d.npy`, `nachbarn_eingabe.npy` (15 nächste Nachbarn je Probe im Raum aller 9.089 Gene, Zeilenindizes)
 4. `notebook_spektrales_clustering.ipynb` (braucht nur 1 und 2) → `spektral_pca50_cluster.npy` (Cluster 1–29), `spektral_pca50_einbettung.npy` (60 Eigenvektoren), `spektral_pca50_eigenwerte.npy`
+5. `notebook_hierarchisches_clustering.ipynb` (braucht 1, 2 und 4) → `hierarchisch_pca50_baum.npy` (Ward-Linkage-Matrix), `hierarchisch_pca50_cluster.npy` (Spalten: Cluster für $k = 13$ und $k = 29$)
 
 Zeilen aller abgeleiteten Arrays haben die Reihenfolge von `aufbereitet_proben.csv`, Gen-Spalten die von `aufbereitet_gene.csv`.
 Metadaten immer so laden (sonst gehen führende Nullen verloren):
