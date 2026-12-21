@@ -4,7 +4,7 @@ Dieses Dokument fasst zusammen, **was im Datensatz steckt** (Teil 1) und **welch
 bevor Hauptkomponentenanalyse (PCA, *Principal Component Analysis*), UMAP (*Uniform Manifold Approximation and Projection*) und Clustering belastbare Ergebnisse liefern.
 **Forschungsfrage:** Welche Tumortypen ähneln sich in ihrer Genexpression?
 Die Zahlen stammen aus der ersten Erkundung der Daten (früher `notebook_tcga_daten.ipynb`, noch in der Git-Historie) und aus den Notebooks.
-Laden und Aufbereiten der Daten erledigt jetzt `notebook_aufbereitung.ipynb`.
+Laden und Aufbereiten der Daten erledigt jetzt `notebooks/aufbereitung.ipynb`.
 
 ---
 
@@ -255,7 +255,7 @@ lässt sich aus unseren Dateien nicht ablesen; die Korrektur kann also auch **et
 ## Teil 2: Entscheidungen für die Aufbereitung
 
 Für jede Entscheidung: die Optionen, was der erste Durchlauf der Hauptkomponentenanalyse vor der Aufbereitung gemacht hat („bisher“) und ein Vorschlag.
-**Umgesetzt und geprüft** sind die Vorschläge in `notebook_aufbereitung.ipynb`; die Ergebnisse stehen in der Übersicht am Ende.
+**Umgesetzt und geprüft** sind die Vorschläge in `notebooks/aufbereitung.ipynb`; die Ergebnisse stehen in der Übersicht am Ende.
 Die Reihenfolge entspricht ungefähr der Reihenfolge in der Verarbeitungskette.
 Viele Entscheidungen hängen voneinander ab (zum Beispiel entscheidet die Probenauswahl mit darüber, welche Gene fehlende Werte haben).
 
@@ -282,7 +282,7 @@ Viele Entscheidungen hängen voneinander ab (zum Beispiel entscheidet die Proben
 - Optionen: entfernen (sauberer, aber das Endometriumkarzinom verliert über die Hälfte, Mastdarmkrebs fast alles) · behalten und der EB++-Korrektur (*Empirical Bayes*) vertrauen ·
   behalten und später prüfen, ob diese Proben eigene Gruppen bilden.
 - Bisher: entfernt (nur Illumina HiSeq). **Entscheidung:** behalten und der EB++-Korrektur der PanCanAtlas-Autoren vertrauen. Ein kleiner Rest-Effekt des Geräts ist innerhalb der drei Tumortypen
-  messbar, die Ähnlichkeit der Tumortypen ändert sich ohne das ältere Gerät aber praktisch nicht (Prüfung in `notebook_aufbereitung.ipynb`, Abschnitt 8).
+  messbar, die Ähnlichkeit der Tumortypen ändert sich ohne das ältere Gerät aber praktisch nicht (Prüfung in `notebooks/aufbereitung.ipynb`, Abschnitt 8).
 
 **A5. Weitere Qualitätsfilter?**
 - Kandidaten: Proben mit auffällig vielen Nullen (Schwelle?), die 15 Proben mit Geschlechtswiderspruch, Ausreißer in der Hauptkomponentenanalyse.
@@ -411,9 +411,9 @@ Viele Entscheidungen hängen voneinander ab (zum Beispiel entscheidet die Proben
 
 ## Übersicht
 
-Spalte „Ergebnis“: Umsetzung und Prüfung in `notebook_aufbereitung.ipynb`.
+Spalte „Ergebnis“: Umsetzung und Prüfung in `notebooks/aufbereitung.ipynb`.
 
-| Nummer | Entscheidung | erster Durchlauf der Hauptkomponentenanalyse (vor der Aufbereitung) | Vorschlag | Ergebnis (`notebook_aufbereitung.ipynb`) |
+| Nummer | Entscheidung | erster Durchlauf der Hauptkomponentenanalyse (vor der Aufbereitung) | Vorschlag | Ergebnis (`notebooks/aufbereitung.ipynb`) |
 |---|---|---|---|---|
 | A1 | Probentypen | nur Primärtumoren `01`/`03` | beibehalten | umgesetzt |
 | A2 | eine Probe pro Patient | erste nach Barcode | beibehalten | umgesetzt (betrifft 4 Proben) |

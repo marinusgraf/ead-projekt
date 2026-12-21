@@ -2,7 +2,7 @@
 
 **Forschungsfrage:** Welche Tumortypen ähneln sich in ihrer Genexpression?
 
-Daten: 9.720 Primärtumoren aus 33 Tumortypen, 9.089 Gene (logarithmiert, zentriert; `notebook_aufbereitung.ipynb`). Das Verfahren selbst erklärt `01_verfahren.md`.
+Daten: 9.720 Primärtumoren aus 33 Tumortypen, 9.089 Gene (logarithmiert, zentriert; `notebooks/aufbereitung.ipynb`). Das Verfahren selbst erklärt `01_verfahren.md`.
 
 ## 1. Was soll das Clustering leisten?
 
@@ -14,7 +14,7 @@ Das Clustering teilt die Tumoren in Gruppen, **ohne die Tumortypen zu kennen**. 
 | **mehrere Tumortypen in einem Cluster** | **diese Typen ähneln sich**; das eigentliche Ergebnis |
 | **ein Tumortyp auf mehrere Cluster verteilt** | Untertypen; manchmal ähnelt ein Teil einem anderen Tumortyp |
 
-Dass Tumoren desselben Typs zusammenliegen, ist zu erwarten (84 % bis 86 % der nächsten Nachbarn stammen aus dem eigenen Typ, `notebook_umap.ipynb`).
+Dass Tumoren desselben Typs zusammenliegen, ist zu erwarten (84 % bis 86 % der nächsten Nachbarn stammen aus dem eigenen Typ, `notebooks/umap.ipynb`).
 Interessant sind die **Ausnahmen**.
 
 ## 2. Warum spektrales Clustering?
@@ -56,6 +56,6 @@ Kommen beide Wege auf dieselben gemischten Cluster, ist das Ergebnis nicht an ei
 
 ## 6. Was wir erwarten
 
-*Vermutung aus den Nachbarschaften in `notebook_umap.ipynb`:* gemeinsame Cluster für Dick- und Mastdarm, die beiden Hirntumoren, die Plattenepithelkarzinome
+*Vermutung aus den Nachbarschaften in `notebooks/umap.ipynb`:* gemeinsame Cluster für Dick- und Mastdarm, die beiden Hirntumoren, die Plattenepithelkarzinome
 (Kopf-Hals, Lunge, Speiseröhre, Gebärmutterhals), Speiseröhren-Adenokarzinom mit Magen, Gallengang mit Leber; die akute myeloische Leukämie ganz für sich.
 Was die PCA-Variante davon bestätigt, steht in `03_pca.md`.

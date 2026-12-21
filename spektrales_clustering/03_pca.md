@@ -1,12 +1,12 @@
 # Spektrales Clustering nach der Hauptkomponentenanalyse
 
-Umsetzung: `notebook_spektrales_clustering.ipynb`. Eingabe sind die Scores aus `notebook_pca.ipynb` (`pca_scores.npy`, $9.720 \times 100$).
+Umsetzung: `notebooks/spektrales_clustering.ipynb`. Eingabe sind die Scores aus `notebooks/pca.ipynb` (`pca_scores.npy`, $9.720 \times 100$).
 
 ## Warum auf Hauptkomponenten?
 
 - **Weniger Rauschen:** Späte Komponenten enthalten vor allem Schwankungen einzelner Proben; auf wenigen Achsen sind die nächsten Nachbarn deutlicher.
 - **Schneller:** Die Nachbarsuche kostet $O(n^2 m)$ statt $O(n^2 p)$, mit $m = 50$ statt $p = 9.089$ rund 180-mal weniger.
-- **Aber weniger Signal:** Anteil der Nachbarn aus dem eigenen Tumortyp 81 % mit 20, 84 % mit 50, 86 % mit allen Genen (`notebook_umap.ipynb`, 5.2).
+- **Aber weniger Signal:** Anteil der Nachbarn aus dem eigenen Tumortyp 81 % mit 20, 84 % mit 50, 86 % mit allen Genen (`notebooks/umap.ipynb`, 5.2).
 
 ## Fragen und Entscheidungen
 

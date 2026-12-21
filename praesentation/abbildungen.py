@@ -1,7 +1,7 @@
 """Abbildungen für die Zwischenpräsentation.
 
 Aufruf aus dem Projektordner:  .venv/bin/python praesentation/abbildungen.py
-Voraussetzung: notebook_aufbereitung.ipynb, notebook_pca.ipynb und notebook_umap.ipynb wurden einmal ausgeführt
+Voraussetzung: notebooks/aufbereitung.ipynb, notebooks/pca.ipynb und notebooks/umap.ipynb wurden einmal ausgeführt
 (Binärdatei der Rohmatrix, aufbereitete Matrix, Hauptkomponenten, UMAP-Einbettung).
 Die Rechnungen folgen den Notebooks. Erzeugt werden nur die Abbildungen, die zwischenpraesentation.tex verwendet.
 """
@@ -319,7 +319,7 @@ print(f"  {len(v)} Gene, {k90} Gene tragen {v[:k90].sum() / v.sum():.1%} der Var
 
 # ================================================================ 6. Geschlechtsgene
 print("6 Geschlechtsgene")
-# r² pro Gen innerhalb der Tumortypen (nur Tumortypen mit beiden Geschlechtern), wie notebook_aufbereitung.ipynb, Abschnitt 4
+# r² pro Gen innerhalb der Tumortypen (nur Tumortypen mit beiden Geschlechtern), wie notebooks/aufbereitung.ipynb, Abschnitt 4
 gender = meta["gender"].to_numpy()
 beide = meta.groupby("study")["gender"].nunique()
 m = (meta["study"].isin(beide[beide == 2].index) & meta["gender"].notna()).to_numpy()
@@ -502,7 +502,7 @@ fig.add_artist(mpl.patches.FancyArrowPatch((0.37, 0.5), (0.48, 0.5), transform=f
 fig.text(0.425, 0.56, "Dimensions-\nreduktion", ha="center", va="bottom", fontsize=6.5, color=BLAU, fontweight="semibold")
 speichern(fig, "ziel_dimred.pdf")
 
-# UMAP neben der PCA: Farben wie in notebook_umap.ipynb und pca_pc12.png, ohne Beschriftung der Tumortypen
+# UMAP neben der PCA: Farben wie in notebooks/umap.ipynb und pca_pc12.png, ohne Beschriftung der Tumortypen
 TYPEN_NOTEBOOK = ["GBM", "LGG", "PCPG", "ACC", "UVM", "SKCM", "LAML", "DLBC", "THYM", "TGCT", "KIRC", "KIRP", "KICH", "LIHC", "CHOL", "PAAD",
                   "STAD", "ESCA", "COAD", "READ", "HNSC", "LUSC", "CESC", "BLCA", "LUAD", "MESO", "THCA", "PRAD", "BRCA", "OV", "UCEC", "UCS", "SARC"]
 assert set(TYPEN_NOTEBOOK) == set(study)

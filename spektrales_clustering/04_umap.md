@@ -1,6 +1,6 @@
 # Spektrales Clustering mit UMAP
 
-Noch nicht umgesetzt. Grundlagen von UMAP: `umap_erklaerung.md`; UMAP-Bild und Nachbarschaften: `notebook_umap.ipynb`.
+Noch nicht umgesetzt. Grundlagen von UMAP: `umap_erklaerung.md`; UMAP-Bild und Nachbarschaften: `notebooks/umap.ipynb`.
 
 ## UMAP und spektrales Clustering Schritt für Schritt
 

@@ -1,7 +1,7 @@
 # UMAP: Wie das Verfahren funktioniert
 
 Dieses Dokument erklärt UMAP (*Uniform Manifold Approximation and Projection*) Schritt für Schritt und bezieht es auf unser Projekt.
-Die Berechnungen stehen in `notebook_umap.ipynb`; dort werden alle 9.089 Gene der aufbereiteten Matrix eingebettet (9.720 Primärtumoren).
+Die Berechnungen stehen in `notebooks/umap.ipynb`; dort werden alle 9.089 Gene der aufbereiteten Matrix eingebettet (9.720 Primärtumoren).
 
 ---
 
