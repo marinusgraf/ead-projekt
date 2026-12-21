@@ -1,6 +1,6 @@
 # Spektrales Clustering nach der Hauptkomponentenanalyse
 
-Umsetzung: `notebook_spektrales_clustering.ipynb`. Eingabe sind die Scores aus `notebook_pca.ipynb` (`pca_scores.npy`, 9.720 × 100).
+Umsetzung: `notebook_spektrales_clustering.ipynb`. Eingabe sind die Scores aus `notebook_pca.ipynb` (`pca_scores.npy`, $9.720 \times 100$).
 
 ## Warum auf Hauptkomponenten?
 

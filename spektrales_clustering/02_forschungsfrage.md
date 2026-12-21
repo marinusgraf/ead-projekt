@@ -25,7 +25,7 @@ Interessant sind die **Ausnahmen**.
 
 ## 3. Wie wir die Ergebnisse auswerten
 
-- **Kreuztabelle Cluster × Tumortyp:** Welcher Anteil jedes Typs liegt in welchem Cluster? Die direkte Antwort auf die Forschungsfrage.
+- **Kreuztabelle Cluster $\times$ Tumortyp:** Welcher Anteil jedes Typs liegt in welchem Cluster? Die direkte Antwort auf die Forschungsfrage.
 - **Gemischtes Cluster:** mindestens zwei Tumortypen mit je mindestens 10 % **ihrer eigenen** Proben im Cluster (so zählen auch kleine Typen).
 - **Ko-Clustering über viele $k$:** Für zwei Tumortypen der Anteil ihrer Probenpaare im selben Cluster, gemittelt über $k = 5$ bis 45.
   Ergibt eine **Rangfolge** der Ähnlichkeit: Welche Paare bleiben auch bei vielen Clustern zusammen?

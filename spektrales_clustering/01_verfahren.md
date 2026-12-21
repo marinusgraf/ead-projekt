@@ -134,9 +134,9 @@ Zwei Dreiecke A–B–C und D–E–F (Gewicht 1), verbunden durch eine schwache
 
 | | A | B | C | D | E | F |
 |---|---|---|---|---|---|---|
-| $z_1$ ($\lambda_1 = 0$) | −0,29 | −0,29 | −0,29 | −0,29 | −0,29 | −0,29 |
-| $z_2$ ($\lambda_2 = 0{,}031$) | 0,29 | 0,29 | 0,27 | −0,27 | −0,29 | −0,29 |
-| $z_3$ ($\lambda_3 = 1{,}45$) | −0,21 | −0,21 | 0,40 | 0,40 | −0,21 | −0,21 |
+| $z_1$ ($\lambda_1 = 0$) | $-0{,}29$ | $-0{,}29$ | $-0{,}29$ | $-0{,}29$ | $-0{,}29$ | $-0{,}29$ |
+| $z_2$ ($\lambda_2 = 0{,}031$) | $0{,}29$ | $0{,}29$ | $0{,}27$ | $-0{,}27$ | $-0{,}29$ | $-0{,}29$ |
+| $z_3$ ($\lambda_3 = 1{,}45$) | $-0{,}21$ | $-0{,}21$ | $0{,}40$ | $0{,}40$ | $-0{,}21$ | $-0{,}21$ |
 
 - **Gedrehte Indikatoren:** Mit $h_1 = (1,1,1,0,0,0)^\top/\sqrt{6{,}1}$ und $h_2 = (0,0,0,1,1,1)^\top/\sqrt{6{,}1}$ ist
   $z_1 \approx -\tfrac{1}{\sqrt 2}(h_1 + h_2)$ und $z_2 \approx \tfrac{1}{\sqrt 2}(h_1 - h_2)$, also $\pm 1/\sqrt{12{,}2} \approx \pm 0{,}29$.
@@ -148,9 +148,9 @@ Zwei Dreiecke A–B–C und D–E–F (Gewicht 1), verbunden durch eine schwache
 
 ## 5. Der Algorithmus
 
-1. $q$-NN-Graph (Union) mit Gauß-Gewichten bauen → $W$
+1. $q$-NN-Graph (Union) mit Gauß-Gewichten bauen $\to W$
 2. $D$ und $L = D - W$ berechnen
-3. Eigenvektoren von $L z = \lambda D z$ zu den $k$ kleinsten Eigenwerten, normiert mit $U^\top D U = I$ → $U = [z_1 \cdots z_k]$ ($n \times k$)
+3. Eigenvektoren von $L z = \lambda D z$ zu den $k$ kleinsten Eigenwerten, normiert mit $U^\top D U = I$ $\to U = [z_1 \cdots z_k]$ ($n \times k$)
 4. k-Means mit $k$ Clustern auf den $n$ **Zeilen** von $U$; Punkt $x_i$ bekommt das Cluster der $i$-ten Zeile
 
 Die Zeilen von $U$ heißen **spektrale Einbettung**: In diesen Koordinaten liegen die Punkte einer Gruppe fast auf einem Punkt, deshalb genügt dort k-Means.
@@ -183,7 +183,7 @@ $n$ Punkte, $p$ Merkmale, $q$ Nachbarn, $k$ Cluster.
 
 - **Getrennte Komponenten** werden automatisch eigene Cluster und verbrauchen je einen Eigenvektor; vorher zählen.
 - **Ungleiche Gruppengrößen:** Ncut bevorzugt Teile mit ähnlichem Volumen. Große Gruppen können geteilt, kleine einer Nachbargruppe zugeschlagen werden.
-- **Nachbarzahl $q$:** zu klein → der Graph zerfällt; zu groß → Kanten zwischen Gruppen, Gruppen verschmelzen.
+- **Nachbarzahl $q$:** zu klein $\to$ der Graph zerfällt; zu groß $\to$ Kanten zwischen Gruppen, Gruppen verschmelzen.
 - **Kleine, uneinheitliche Gruppen** bekommen bei wenigen Eigenvektoren keine eigene Richtung; k-Means schlägt sie dann einem großen Cluster zu.
 - **Zufall:** k-Means hängt vom Startwert ab; Startwert festlegen und mehrere vergleichen.
 
