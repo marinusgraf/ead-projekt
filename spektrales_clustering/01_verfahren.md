@@ -44,7 +44,7 @@ Standard ist der **$q$-NN-Graph**: Er verwendet nur die kleinen Abstände, die i
 Für eine Gruppe $A$ ist der **Schnitt** das Gewicht der Kanten, die aus $A$ hinausführen, und das **Volumen** die Summe der gewichteten Grade:
 
 $$
-\operatorname{cut}(A, \bar A) = \sum_{i \in A,\ j \notin A} w_{ij}, \qquad \operatorname{vol}(A) = \sum_{i \in A} d_i, \qquad d_i = \sum_j w_{ij}.
+\mathrm{cut}(A, \bar A) = \sum_{i \in A,\ j \notin A} w_{ij}, \qquad \mathrm{vol}(A) = \sum_{i \in A} d_i, \qquad d_i = \sum_j w_{ij}.
 $$
 
 - **Minimum Cut** (kleinster Schnitt) ist effizient lösbar, schneidet aber meist nur einen einzelnen, schwach verbundenen Punkt ab.
@@ -52,7 +52,7 @@ $$
 - **Normalized Cut** (Shi und Malik, 2000) misst stattdessen den Anteil des Gewichts, der nach außen führt:
 
 $$
-\operatorname{Ncut}(A_1, \dots, A_k) = \sum_{l=1}^{k} \frac{\operatorname{cut}(A_l, \bar A_l)}{\operatorname{vol}(A_l)}.
+\mathrm{Ncut}(A_1, \dots, A_k) = \sum_{l=1}^{k} \frac{\mathrm{cut}(A_l, \bar A_l)}{\mathrm{vol}(A_l)}.
 $$
 
 Ein Cluster ist gut, wenn wenig Gewicht hinaus- und viel innerhalb führt. Auch das Minimum von Ncut zu finden ist NP-schwer.
@@ -61,10 +61,10 @@ Ein Cluster ist gut, wenn wenig Gewicht hinaus- und viel innerhalb führt. Auch 
 
 ### 4.1 Laplace-Matrix
 
-Mit $D = \operatorname{diag}(d_1, \dots, d_n)$ ist $L = D - W$. Für jeden Vektor $z$ gilt
+Mit $D = \mathrm{diag}(d_1, \dots, d_n)$ ist $L = D - W$. Für jeden Vektor $z$ gilt
 
 $$
-z^\top L z = \sum_{\{i,j\} \in E} w_{ij} (z_i - z_j)^2 .
+z^\top L z = \sum_{\lbrace i,j \rbrace \in E} w_{ij} (z_i - z_j)^2 .
 $$
 
 Nur Kanten, deren Enden verschiedene Werte haben, tragen bei. Wegen $L \mathbf{1} = 0$ ist immer $\lambda_1 = 0$ mit konstantem Eigenvektor.
@@ -74,17 +74,17 @@ Nur Kanten, deren Enden verschiedene Werte haben, tragen bei. Wegen $L \mathbf{1
 Eine Aufteilung $A_1, \dots, A_k$ schreiben wir als Matrix $H \in \mathbb{R}^{n \times k}$, eine Spalte pro Cluster:
 
 $$
-h_{il} = \begin{cases} 1/\sqrt{\operatorname{vol}(A_l)}, & i \in A_l \\ 0, & \text{sonst.} \end{cases}
+h_{il} = \begin{cases} 1/\sqrt{\mathrm{vol}(A_l)}, & i \in A_l \\ 0, & \text{sonst.} \end{cases}
 $$
 
-Für jede Spalte tragen in $h_l^\top L h_l$ nur die Kanten bei, die aus $A_l$ hinausführen, jede mit $w_{ij}/\operatorname{vol}(A_l)$.
+Für jede Spalte tragen in $h_l^\top L h_l$ nur die Kanten bei, die aus $A_l$ hinausführen, jede mit $w_{ij}/\mathrm{vol}(A_l)$.
 Außerdem ist $h_l^\top D h_l = 1$, und verschiedene Spalten haben keine gemeinsamen Knoten. Zusammen:
 
 $$
-\operatorname{Ncut}(A_1, \dots, A_k) = \sum_{l=1}^{k} h_l^\top L h_l = \operatorname{tr}\!\left(H^\top L H\right), \qquad H^\top D H = I .
+\mathrm{Ncut}(A_1, \dots, A_k) = \sum_{l=1}^{k} h_l^\top L h_l = \mathrm{tr}\!\left(H^\top L H\right), \qquad H^\top D H = I .
 $$
 
-Ncut zu minimieren heißt also: $\operatorname{tr}(H^\top L H)$ über alle Matrizen in **Indikatorform** minimieren. Das ist NP-schwer.
+Ncut zu minimieren heißt also: $\mathrm{tr}(H^\top L H)$ über alle Matrizen in **Indikatorform** minimieren. Das ist NP-schwer.
 (Für $k = 2$ ist das die Form der Folien, Satz 7.3, mit einem Vektor statt einer Matrix.)
 
 ### 4.3 Die Relaxation
@@ -92,7 +92,7 @@ Ncut zu minimieren heißt also: $\operatorname{tr}(H^\top L H)$ über alle Matri
 Man lässt die Indikatorform fallen und erlaubt **jede** reelle Matrix mit $H^\top D H = I$:
 
 $$
-\min_{H \in \mathbb{R}^{n \times k},\; H^\top D H = I} \operatorname{tr}\!\left(H^\top L H\right) = \lambda_1 + \dots + \lambda_k .
+\min_{H \in \mathbb{R}^{n \times k},\; H^\top D H = I} \mathrm{tr}\!\left(H^\top L H\right) = \lambda_1 + \dots + \lambda_k .
 $$
 
 Das Minimum nimmt $U = [z_1 \cdots z_k]$ an, die Eigenvektoren des verallgemeinerten Eigenwertproblems
@@ -104,7 +104,7 @@ $$
 zu den $k$ kleinsten Eigenwerten (Satz von Ky Fan; für einen Vektor ist das der Rayleigh-Quotient, Folien, Satz 7.4).
 
 - **Untere Schranke:** Jede echte Aufteilung ist auch in der Relaxation zulässig. Ein Minimum über eine größere Menge ist höchstens so groß, also
-  $\lambda_1 + \dots + \lambda_k \le \min \operatorname{Ncut}$. Gleichheit gilt, wenn das Minimum der Relaxation selbst schon Indikatorform hat.
+  $\lambda_1 + \dots + \lambda_k \le \min \mathrm{Ncut}$. Gleichheit gilt, wenn das Minimum der Relaxation selbst schon Indikatorform hat.
 - **Zurück zur Aufteilung:** $U$ hat im Allgemeinen keine Indikatorform. k-Means auf den Zeilen von $U$ macht daraus wieder eine Zuordnung (Abschnitt 5).
   Wie gut deren Ncut ist, ist nicht garantiert; bei deutlich getrennten Gruppen funktioniert es gut (Abschnitt 4.4).
 - **Rechnen über die symmetrische Form:** $L_{\mathrm{sym}} = D^{-1/2} L D^{-1/2} = I - D^{-1/2} W D^{-1/2}$ hat dieselben Eigenwerte (Satz 7.5).
@@ -143,7 +143,7 @@ Zwei Dreiecke A–B–C und D–E–F (Gewicht 1), verbunden durch eine schwache
   Die Zeilen $(z_1, z_2)$ von A, B, C liegen fast auf einem Punkt, die von D, E, F auf einem anderen.
 - **Störung durch die Brücke:** Nur die Brückenknoten C und D weichen leicht ab ($0{,}27$ statt $0{,}29$), weil die Brückenkante an ihnen zieht.
 - **Fiedler-Vektor:** $z_2$ springt genau an der schwachen Brücke, weil ein Sprung dort am wenigsten kostet.
-- **Untere Schranke:** $\lambda_1 + \lambda_2 = 0{,}031 \le \operatorname{Ncut} = 0{,}1/6{,}1 + 0{,}1/6{,}1 \approx 0{,}033$.
+- **Untere Schranke:** $\lambda_1 + \lambda_2 = 0{,}031 \le \mathrm{Ncut} = 0{,}1/6{,}1 + 0{,}1/6{,}1 \approx 0{,}033$.
 - **Eigenlücke:** $z_3$ muss innerhalb der Dreiecke variieren (C und D gegen den Rest) und kreuzt starke Kanten; deshalb $\lambda_3 = 1{,}45$. Die Lücke nach $\lambda_2$ zeigt zwei Gruppen.
 
 ## 5. Der Algorithmus

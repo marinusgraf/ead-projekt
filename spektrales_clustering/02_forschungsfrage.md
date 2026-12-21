@@ -29,7 +29,7 @@ Interessant sind die **Ausnahmen**.
 - **Gemischtes Cluster:** mindestens zwei Tumortypen mit je mindestens 10 % **ihrer eigenen** Proben im Cluster (so zählen auch kleine Typen).
 - **Ko-Clustering über viele $k$:** Für zwei Tumortypen der Anteil ihrer Probenpaare im selben Cluster, gemittelt über $k = 5$ bis 45.
   Ergibt eine **Rangfolge** der Ähnlichkeit: Welche Paare bleiben auch bei vielen Clustern zusammen?
-- **Verbindungen zwischen Clustern:** $\operatorname{cut}(A, B) / \sqrt{\operatorname{vol}(A)\operatorname{vol}(B)}$; zeigt, welche getrennten Cluster sich trotzdem ähneln.
+- **Verbindungen zwischen Clustern:** $\mathrm{cut}(A, B) / \sqrt{\mathrm{vol}(A)\mathrm{vol}(B)}$; zeigt, welche getrennten Cluster sich trotzdem ähneln.
 - **Bereinigter Rand-Index** und **normalisierte Transinformation** (NMI, *Normalized Mutual Information*) gegen die Tumortypen nur als **Beschreibung**:
   Gerade die gemischten Cluster, die wir suchen, senken diese Werte.
 

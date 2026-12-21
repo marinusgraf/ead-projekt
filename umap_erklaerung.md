@@ -211,7 +211,7 @@ Optimiert wird also, dass zwei **Graphen** zueinander passen, nicht die Abständ
 | `metric` | euklidisch | Abstandsmaß im Eingangsraum |
 | `random_state` | 0 | Startwert des Zufalls (Nachbarsuche, Rauschen, Negativstichproben). Ein anderer Wert ergibt ein anderes Bild |
 
-Im UMAP-Notebook (Abschnitt 5) sind `n_neighbors` $\in \{5, 15, 50\}$, `min_dist` $\in \{0{,}1;\ 0{,}5\}$, drei Eingaben und drei Startwerte verglichen.
+Im UMAP-Notebook (Abschnitt 5) sind `n_neighbors` $\in \lbrace 5, 15, 50 \rbrace$, `min_dist` $\in \lbrace 0{,}1;\ 0{,}5 \rbrace$, drei Eingaben und drei Startwerte verglichen.
 `min_dist = 0,5` haben wir wegen der Lesbarkeit gewählt; die Kennzahlen ändern sich dadurch kaum.
 
 ---
