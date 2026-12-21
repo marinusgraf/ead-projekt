@@ -36,7 +36,8 @@ Interessant sind die **Ausnahmen**.
 ## 4. Regeln
 
 - **$k$ und alle Parameter ohne die Tumortypen wählen** (Eigenlücke, Stabilität). $k = 33$ ist höchstens ein gekennzeichneter Vergleich.
-- **Speiseröhre (ESCA) und Gebärmutterhals (CESC) nach Histologie trennen** (Plattenepithel- gegen Adenokarzinom), nur für die Auswertung. Sonst sieht es so aus, als ähnelten sie zwei Gruppen zugleich.
+- **Ausgewertet wird nach den 33 Tumortypen.** Speiseröhre (ESCA) und Gebärmutterhals (CESC) bestehen aus Plattenepithel- und Adenokarzinomen und verteilen sich deshalb auf verschiedene Cluster.
+  Sie werden nicht aufgeteilt; ihre Verteilung wird mit der Histologie erklärt (nächste Regel). Ihre Ko-Clustering-Werte sind ein Mittel über beide Untertypen.
 - **Vor jeder Deutung prüfen**, ob ein gemischtes oder geteiltes Cluster an Platte, Zentrum oder Sequenziergerät liegt (Batch-Effekt) oder an bekannten Untertypen (Histologie, Östrogenrezeptor `ESR1` beim Brustkrebs).
 - **Größeneffekt bedenken:** Normalized Cut teilt große Typen (Brustkrebs, über 1.000 Proben) eher und schlägt kleine (unter 50) eher anderen zu.
   Eine solche Verschmelzung ist nur dann Ähnlichkeit, wenn auch die Nachbarn der kleinen Gruppe aus der großen stammen.

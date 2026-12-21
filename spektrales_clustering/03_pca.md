@@ -27,10 +27,10 @@ Umsetzung: `notebook_spektrales_clustering.ipynb`. Eingabe sind die Scores aus `
 - **Getrennte Komponente:** Die akute myeloische Leukämie (173 Proben) ist mit keiner anderen Probe verbunden, auch nicht mit $q = 30$.
 - **Sechs gemischte Cluster:** Dick- und Mastdarm; Magen, Bauchspeicheldrüse und Speiseröhren-Adenokarzinom; die Plattenepithelkarzinome (Kopf-Hals, Lunge, Speiseröhre, Gebärmutterhals, ein Drittel der Harnblase);
   Leber mit intrahepatischem Gallengang; Glioblastom mit einem Teil der niedriggradigen Gliome; Endometrium mit Karzinosarkom.
-- **Rangfolge (Ko-Clustering):** Dick- mit Mastdarm und Magen mit Speiseröhren-Adenokarzinom bleiben auch bei 45 Clustern zusammen.
+- **Rangfolge (Ko-Clustering):** Dick- mit Mastdarm und Magen mit Speiseröhre (genauer: deren Adenokarzinome) bleiben auch bei 45 Clustern zusammen.
 - **Geteilte Tumortypen:** Brustkrebs (Östrogenrezeptor), Schilddrüse, Sarkom, Speiseröhre folgen Untertypen; Magen, Harnblase und niedriggradiges Gliom bleiben unerklärt. Keine Teilung folgt einem Batch-Effekt.
 - **Nicht als Ähnlichkeit deuten:** Hodentumoren und Karzinosarkome im Plattenepithel-Cluster haben kaum Plattenepithel-Nachbarn (0,7 % bzw. 2,3 %).
-- **Rechenaufwand:** Graph 1,7 statt 756 Megabyte; Eigenvektoren 0,14 statt 22 Sekunden.
+- **Rechenaufwand:** Graph 1,7 statt 756 Megabyte; Eigenvektoren etwa 0,1 statt etwa 20 Sekunden.
 
 ## Offene Fragen
 
