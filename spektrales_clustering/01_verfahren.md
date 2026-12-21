@@ -33,9 +33,9 @@ Standard ist der **$q$-NN-Graph**: Er verwendet nur die kleinen Abstände, die i
 - **Symmetrisieren:** $j$ kann Nachbar von $i$ sein, ohne dass $i$ Nachbar von $j$ ist.
   - **Union-Graph:** Kante, falls $j \in N_q(i)$ **oder** $i \in N_q(j)$ (Standard).
   - **Mutual-Graph:** Kante nur, falls beides gilt. Dünner, zerfällt aber leicht in getrennte Teile oder lässt Punkte ohne Kante.
-- **Gewichte:** Gauß-Gewicht auf jeder Kante, $w_{ij} = \exp\!\left(-d_{ij}^2 / (2\sigma^2)\right)$ mit dem Abstand $d_{ij}$.
+- **Gewichte:** Gauß-Gewicht auf jeder Kante, $w_{ij} = \exp\left(-d_{ij}^2 / (2\sigma^2)\right)$ mit dem Abstand $d_{ij}$.
   Die **Bandbreite** $\sigma$ legt fest, was als nah gilt. Faustregel: $\sigma$ = Median der Abstände zum $q$-ten Nachbarn.
-  *Erweiterung:* lokale Bandbreite $w_{ij} = \exp\!\left(-d_{ij}^2 / (\sigma_i \sigma_j)\right)$ mit $\sigma_i$ = Abstand von $i$ zu seinem 7. Nachbarn (Zelnik-Manor und Perona, 2004).
+  *Erweiterung:* lokale Bandbreite $w_{ij} = \exp\left(-d_{ij}^2 / (\sigma_i \sigma_j)\right)$ mit $\sigma_i$ = Abstand von $i$ zu seinem 7. Nachbarn (Zelnik-Manor und Perona, 2004).
 
 **Was im Graphen nicht verbunden ist, kann nicht im selben Cluster landen.** Der Graph ist deshalb die wichtigste Entscheidung des Verfahrens.
 
@@ -74,14 +74,14 @@ Nur Kanten, deren Enden verschiedene Werte haben, tragen bei. Wegen $L \mathbf{1
 Eine Aufteilung $A_1, \dots, A_k$ schreiben wir als Matrix $H \in \mathbb{R}^{n \times k}$, eine Spalte pro Cluster:
 
 $$
-h_{il} = \begin{cases} 1/\sqrt{\mathrm{vol}(A_l)}, & i \in A_l \\ 0, & \text{sonst.} \end{cases}
+h_{il} = \frac{1}{\sqrt{\mathrm{vol}(A_l)}} \quad \text{für } i \in A_l, \qquad h_{il} = 0 \quad \text{sonst.}
 $$
 
 Für jede Spalte tragen in $h_l^\top L h_l$ nur die Kanten bei, die aus $A_l$ hinausführen, jede mit $w_{ij}/\mathrm{vol}(A_l)$.
 Außerdem ist $h_l^\top D h_l = 1$, und verschiedene Spalten haben keine gemeinsamen Knoten. Zusammen:
 
 $$
-\mathrm{Ncut}(A_1, \dots, A_k) = \sum_{l=1}^{k} h_l^\top L h_l = \mathrm{tr}\!\left(H^\top L H\right), \qquad H^\top D H = I .
+\mathrm{Ncut}(A_1, \dots, A_k) = \sum_{l=1}^{k} h_l^\top L h_l = \mathrm{tr}\left(H^\top L H\right), \qquad H^\top D H = I .
 $$
 
 Ncut zu minimieren heißt also: $\mathrm{tr}(H^\top L H)$ über alle Matrizen in **Indikatorform** minimieren. Das ist NP-schwer.
@@ -92,7 +92,7 @@ Ncut zu minimieren heißt also: $\mathrm{tr}(H^\top L H)$ über alle Matrizen in
 Man lässt die Indikatorform fallen und erlaubt **jede** reelle Matrix mit $H^\top D H = I$:
 
 $$
-\min_{H \in \mathbb{R}^{n \times k},\; H^\top D H = I} \mathrm{tr}\!\left(H^\top L H\right) = \lambda_1 + \dots + \lambda_k .
+\min_{H \in \mathbb{R}^{n \times k},\enspace H^\top D H = I} \mathrm{tr}\left(H^\top L H\right) = \lambda_1 + \dots + \lambda_k .
 $$
 
 Das Minimum nimmt $U = [z_1 \cdots z_k]$ an, die Eigenvektoren des verallgemeinerten Eigenwertproblems

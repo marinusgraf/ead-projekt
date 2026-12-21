@@ -57,7 +57,7 @@ Die Nachbarsuche legt fest, **welche** Kanten es gibt. Die Zahl ist für alle Pr
 Jede Kante bekommt ein Gewicht zwischen 0 und 1. Dafür hat jede Probe $i$ ihren **eigenen Maßstab**:
 
 $$
-w_{i \to j} = \exp\!\left(-\frac{d_{ij} - \rho_i}{\sigma_i}\right)
+w_{i \to j} = \exp\left(-\frac{d_{ij} - \rho_i}{\sigma_i}\right)
 $$
 
 - $\rho_i$ ist der Abstand zum allernächsten Nachbarn. Dieser bekommt immer Gewicht 1.
@@ -87,7 +87,7 @@ Die Gewichte sind zunächst **gerichtet**: A kann B als Nachbarn haben, ohne das
 UMAP verbindet beide Richtungen mit
 
 $$
-w_{ij} = a + b - a \cdot b, \qquad a = w_{i \to j},\; b = w_{j \to i}.
+w_{ij} = a + b - a \cdot b, \qquad a = w_{i \to j},\quad b = w_{j \to i}.
 $$
 
 Das ist die Wahrscheinlichkeit, dass mindestens eine Seite die Kante sieht (eine „unscharfe Vereinigung“).
@@ -121,7 +121,7 @@ Gesucht ist zunächst **eine** Koordinate pro Probe, also ein Vektor $y = (y_1, 
 Gut ist eine Anordnung, wenn stark verbundene Proben nah beieinander liegen. Als Strafe dient
 
 $$
-E(y) = \frac{1}{2} \sum_{i,j} w_{ij} \, (y_i - y_j)^2 = y^\top L \, y .
+E(y) = \frac{1}{2} \sum_{i,j} w_{ij} (y_i - y_j)^2 = y^\top L y .
 $$
 
 Starke Kanten zwischen weit entfernten Punkten kosten viel, fehlende Kanten kosten nichts.
@@ -139,8 +139,8 @@ Die Nebenbedingungen legen diese beiden Freiheiten fest:
 
 | Freiheit von $E$ | nutzlose Lösung | Nebenbedingung | gewichtete Form (UMAP) |
 |---|---|---|---|
-| Verschieben | $y = (c, \dots, c)$ | Mittelwert 0: $\sum_i y_i = 0$ | $\sum_i d_i \, y_i = 0$ |
-| Stauchen | $y = (0, \dots, 0)$ | Länge 1: $\sum_i y_i^2 = 1$ | $\sum_i d_i \, y_i^2 = y^\top D y = 1$ |
+| Verschieben | $y = (c, \dots, c)$ | Mittelwert 0: $\sum_i y_i = 0$ | $\sum_i d_i y_i = 0$ |
+| Stauchen | $y = (0, \dots, 0)$ | Länge 1: $\sum_i y_i^2 = 1$ | $\sum_i d_i y_i^2 = y^\top D y = 1$ |
 
 Die erste Bedingung heißt auch „senkrecht zum Vektor $(1, \dots, 1)$“. Unter beiden Bedingungen kann $E$ nur klein werden, wenn die Anordnung tatsächlich gut ist.
 
@@ -187,7 +187,7 @@ Deshalb erhält UMAP die grobe Anordnung besser als t-SNE (*t-distributed Stocha
 In der Ebene misst UMAP die Ähnlichkeit zweier Punkte mit Abstand $d$ (euklidisch im $\mathbb{R}^2$) als
 
 $$
-v_{ij} = \frac{1}{1 + a \, d_{ij}^{2b}} ,
+v_{ij} = \frac{1}{1 + a d_{ij}^{2b}} ,
 $$
 
 wobei $a$ und $b$ aus `min_dist` bestimmt werden. Bis etwa zum Abstand `min_dist` gilt ein Paar als voll ähnlich.
