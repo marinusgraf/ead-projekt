@@ -325,7 +325,7 @@ Viele Entscheidungen hängen voneinander ab (zum Beispiel entscheidet die Proben
 
 **C1. Log-Transformation?**
 - Optionen: $\log_2(x+1)$ (Standard) · anderer Pseudocount, also eine andere kleine Zahl statt der 1 (zum Beispiel $+0{,}5$ oder $+0{,}1$; betont Unterschiede bei kleinen Werten stärker) ·
-  Areasinus hyperbolicus ($\operatorname{arsinh}$) · keine.
+  Areasinus hyperbolicus ($\mathrm{arsinh}$) · keine.
 - Ohne Transformation bestimmen wenige extrem hohe Gene jede Varianz- und Abstandsrechnung.
 - Bisher: $\log_2(x+1)$. **Vorschlag:** beibehalten.
 

@@ -9,7 +9,7 @@ Gruppenarbeit (4 Personen) im Kurs *Effiziente Algorithmen in Data Science und K
 Aufgabe: einen Datensatz wählen, eine **Dimensionsreduktion** und ein **Clustering-Verfahren** anwenden und die Ergebnisse deuten.
 Vorgegeben bzw. vereinbart: Hauptkomponentenanalyse (PCA) plus ein weiteres Verfahren (gewählt: UMAP) sowie **spektrales Clustering plus ein zweites Clustering-Verfahren**.
 
-- **Datensatz:** TCGA PanCanAtlas, RNA-Seq-Genexpression (EB++-batch-korrigiert), 11.069 Proben × 20.531 Gene, 33 Tumortypen, dazu klinische Tabelle (CDR) und Qualitätsangaben.
+- **Datensatz:** TCGA PanCanAtlas, RNA-Seq-Genexpression (EB++-batch-korrigiert), 11.069 Proben $\times$ 20.531 Gene, 33 Tumortypen, dazu klinische Tabelle (CDR) und Qualitätsangaben.
 - **Forschungsfrage:** *Welche Tumortypen ähneln sich in ihrer Genexpression?* Alles im Projekt (Aufbereitung, Methodenwahl, Maße, Abbildungen) ist auf diese Frage ausgerichtet.
   Neue Analysen müssen einen erkennbaren Bezug zu ihr haben.
 
@@ -22,9 +22,10 @@ Vorgegeben bzw. vereinbart: Hauptkomponentenanalyse (PCA) plus ein weiteres Verf
 | PCA | fertig | `notebook_pca.ipynb` |
 | UMAP (Erklärung und Anwendung) | fertig | `umap_erklaerung.md`, `notebook_umap.ipynb` |
 | Zwischenpräsentation | gehalten | `praesentation/` |
-| Spektrales Clustering: Erklärung und Plan | fertig | `spektrales_clustering.md` |
+| Spektrales Clustering: Erklärung, Bezug zur Forschungsfrage, Entscheidungen | fertig | `spektrales_clustering/` |
 | Spektrales Clustering auf den ersten 50 PCs | fertig | `notebook_spektrales_clustering.ipynb` |
-| **Spektrales Clustering auf dem UMAP-Graphen, zweites Clustering-Verfahren** | **offen, nächster Schritt** | siehe offene Fragen in `notebook_spektrales_clustering.ipynb` |
+| Zweites Clustering-Verfahren: hierarchisches Clustering (Ward) auf den ersten 50 PCs | fertig | `notebook_hierarchisches_clustering.ipynb`, `hierarchisches_clustering/` |
+| **Spektrales Clustering auf dem UMAP-Graphen** | **offen, nächster Schritt** | `spektrales_clustering/04_umap.md` |
 | Robustheit: Standardisieren (C4), Genanzahl (D2), Zahl der PCs (F1), Abstandsmaß (F2) | offen | siehe „Offene Fragen“ in den Notebooks |
 
 ## Aufbau des Repositorys
@@ -32,12 +33,14 @@ Vorgegeben bzw. vereinbart: Hauptkomponentenanalyse (PCA) plus ein weiteres Verf
 ```
 README.md                      Überblick, Einrichtung, Reihenfolge der Notebooks
 datenaufbereitung.md           Datensatz (Teil 1) und alle Aufbereitungsentscheidungen mit Kürzeln A1 … F4 (Teil 2), Übersichtstabelle am Ende
-umap_erklaerung.md             UMAP Schritt für Schritt (Graph, ρ/σ, Symmetrisieren, spektrale Einbettung, Optimierung), Abschnitt 7: Bezug zum spektralen Clustering
-spektrales_clustering.md       spektrales Clustering allgemein (Teil 1) und Anwendung nach PCA bzw. mit UMAP-Graph/-Bild (Teil 2), Plan für das Clustering-Notebook
+umap_erklaerung.md             UMAP Schritt für Schritt (Graph, $\rho_i$/$\sigma_i$, Symmetrisieren, spektrale Einbettung, Optimierung), Abschnitt 7: Bezug zum spektralen Clustering
+spektrales_clustering/         01_verfahren.md (allgemein), 02_forschungsfrage.md (Ziel, Auswertung, Regeln), 03_pca.md und 04_umap.md (Fragen und Entscheidungen je Weg)
 notebook_aufbereitung.ipynb    Download, Metadaten, Funktion aufbereiten(...), Prüfungen, speichert die Analysematrix
 notebook_pca.ipynb             abgeschnittene SVD (100 PCs), erklärte Varianz, Deutung der Achsen über Ladungen
 notebook_umap.ipynb            k-NN-Nachbarschaft in allen 9.089 Genen, UMAP-Bild, Untertypen, Robustheit
 notebook_spektrales_clustering.ipynb  spektrales Clustering auf 50 PCs (q = 15, k = 29), gemischte Cluster, Ko-Clustering, Rechenaufwand, Robustheit
+hierarchisches_clustering/     01_verfahren.md (hierarchisches Clustering allgemein: Linkage, Ward, Wahl von k, Rechenaufwand)
+notebook_hierarchisches_clustering.ipynb  Ward auf 50 PCs (k = 13 und 29), Dendrogramm, Vergleich mit dem spektralen Clustering
 praesentation/
   zwischenpraesentation.tex    Beamer-Folien (LuaLaTeX, Fira Sans), deutsch
   zwischenpraesentation.pdf    kompilierte Folien (trotz *.pdf in .gitignore absichtlich eingecheckt)
@@ -51,11 +54,12 @@ data/                          NICHT im Repository (.gitignore), wird von den No
 
 Die Notebooks bauen streng aufeinander auf und tauschen Dateien über `data/pancanatlas/` aus (Pfade relativ zum Projektordner; Notebooks und `abbildungen.py` immer **aus dem Projektordner** starten).
 
-1. `notebook_aufbereitung.ipynb` → `geneExp_samples_x_genes.npy` (Rohmatrix als float32-Cache), `aufbereitet_matrix.npy` (9.720 × 9.089, log2(x+1), zentriert, float32),
+1. `notebook_aufbereitung.ipynb` → `geneExp_samples_x_genes.npy` (Rohmatrix als float32-Cache), `aufbereitet_matrix.npy` ($9.720 \times 9.089$, $\log_2(x+1)$, zentriert, float32),
    `aufbereitet_proben.csv`, `aufbereitet_gene.csv`, `aufbereitet_parameter.json`
-2. `notebook_pca.ipynb` → `pca_scores.npy` (9.720 × 100), `pca_ladungen.npy` (100 × 9.089), `pca_erklaerte_varianz.npy`
+2. `notebook_pca.ipynb` → `pca_scores.npy` ($9.720 \times 100$), `pca_ladungen.npy` ($100 \times 9.089$), `pca_erklaerte_varianz.npy`
 3. `notebook_umap.ipynb` → `umap_2d.npy`, `nachbarn_eingabe.npy` (15 nächste Nachbarn je Probe im Raum aller 9.089 Gene, Zeilenindizes)
 4. `notebook_spektrales_clustering.ipynb` (braucht nur 1 und 2) → `spektral_pca50_cluster.npy` (Cluster 1–29), `spektral_pca50_einbettung.npy` (60 Eigenvektoren), `spektral_pca50_eigenwerte.npy`
+5. `notebook_hierarchisches_clustering.ipynb` (braucht 1, 2 und 4) → `hierarchisch_pca50_baum.npy` (Ward-Linkage-Matrix), `hierarchisch_pca50_cluster.npy` (Spalten: Cluster für $k = 13$ und $k = 29$)
 
 Zeilen aller abgeleiteten Arrays haben die Reihenfolge von `aufbereitet_proben.csv`, Gen-Spalten die von `aufbereitet_gene.csv`.
 Metadaten immer so laden (sonst gehen führende Nullen verloren):
@@ -71,7 +75,7 @@ Der histologische Typ steht nicht in `meta`, sondern wird bei Bedarf aus `TCGA-C
 
 Die Aufbereitung ist in `notebook_aufbereitung.ipynb` begründet und geprüft. Standard (`PARAMETER`):
 nur Primärtumoren (`01`, bei LAML `03`), ohne `Do_not_use`, beide Sequenziergeräte, eine Probe pro Patient,
-Gene mit fehlenden Werten entfernen, negative Werte → 0, log2(x+1), Expressionsfilter, 4 Geschlechtsgene entfernt (`XIST`, `TSIX`, `PRKY`, `NLGN4Y`),
+Gene mit fehlenden Werten entfernen, negative Werte $\to 0$, $\log_2(x+1)$, Expressionsfilter, 4 Geschlechtsgene entfernt (`XIST`, `TSIX`, `PRKY`, `NLGN4Y`),
 Top-Varianz-Gene mit 90 % der Gesamtvarianz (9.089), zentriert, **nicht** standardisiert, `SEED = 0`.
 
 - Robustheitsvarianten **nur über Parameter** von `aufbereiten(...)` erzeugen (`nur_hiseq`, `max_pro_typ`, `nan_regel`, `varianz_anteil`, `standardisieren`, …), nicht durch neuen Aufbereitungscode.
@@ -82,7 +86,7 @@ Top-Varianz-Gene mit 90 % der Gesamtvarianz (9.089), zentriert, **nicht** standa
 
 - **Batch-Effekte:** Ab etwa PC 7 tragen die Achsen einen kleinen **Plattenanteil** (deutlich innerhalb BRCA), beim Magenkrebs ein Rest-**Zentrumseffekt** (Zentren `13`/`31`),
   bei UCEC/COAD/READ ein Rest-**Geräteeffekt** (`GA`). Ein auffälliges Cluster oder eine Aufspaltung innerhalb eines Tumortyps zuerst nach `plate`, `center` bzw. `platform` einfärben, bevor es biologisch gedeutet wird.
-- **UMAP-Bild ≠ Messung:** Abstände zwischen Gruppen, Gruppengrößen und Lage im Bild sind nicht deutbar (hängen vom Seed ab; nur ~27 % der Nachbarn bleiben erhalten).
+- **UMAP-Bild $\neq$ Messung:** Abstände zwischen Gruppen, Gruppengrößen und Lage im Bild sind nicht deutbar (hängen vom Seed ab; nur ~27 % der Nachbarn bleiben erhalten).
   Ähnlichkeit wird über **Nachbarschaften im Eingaberaum** gemessen, nicht über das 2D-Bild. Nicht auf UMAP-Koordinaten clustern (Ausnahme: die explorative k-Means-Teilung einzelner Tumortypen in `notebook_umap.ipynb` 3.1, gegen Histologie geprüft).
 - **Ungleiche Gruppengrößen:** BRCA > 1.000 Proben, CHOL/DLBC < 50. Nachbaranteile sind deshalb asymmetrisch; viele Clustering-Verfahren bevorzugen ähnlich große Cluster. Beim Clustering beachten und ggf. `max_pro_typ` als Vergleich nutzen.
 - **Gemischte Tumortypen:** ESCA und CESC bestehen aus Plattenepithel- und Adenokarzinomen, die bei verschiedenen anderen Typen liegen; BRCA (ER+/ER−), THCA, TGCT, SARC zerfallen in Untertypen.
@@ -92,13 +96,13 @@ Top-Varianz-Gene mit 90 % der Gesamtvarianz (9.089), zentriert, **nicht** standa
 
 ## Nächster Schritt: Clustering
 
-Geplant (ausführlich in `spektrales_clustering.md`, Teil 2; außerdem Schluss von `notebook_umap.ipynb`, `umap_erklaerung.md` Abschnitt 7, `datenaufbereitung.md` F1–F3 und letzte Folie):
+Geplant (ausführlich in `spektrales_clustering/`, vor allem `02_forschungsfrage.md` und `04_umap.md`; außerdem Schluss von `notebook_umap.ipynb`, `umap_erklaerung.md` Abschnitt 7, `datenaufbereitung.md` F1–F3 und letzte Folie):
 
 - Neues Notebook, Name im bestehenden Schema, z. B. `notebook_clustering.ipynb`; Aufbau wie die anderen (siehe Konventionen). README-Tabellen (Dokumente, Reihenfolge, erzeugte Dateien) ergänzen.
-- **Spektrales Clustering** auf dem k-NN-Graphen (`nachbarn_eingabe.npy` oder neu berechnet, dünn besetzt, symmetrisiert), nicht auf einer dichten 9.720 × 9.720-Matrix, wenn es sich vermeiden lässt.
+- **Spektrales Clustering** auf dem k-NN-Graphen (`nachbarn_eingabe.npy` oder neu berechnet, dünn besetzt, symmetrisiert), nicht auf einer dichten $9.720 \times 9.720$-Matrix, wenn es sich vermeiden lässt.
   Zu wählen und zu begründen: `k` der Nachbarschaft, Gewichte/Bandbreite, Zahl der Cluster.
 - **Zweites Verfahren** frei wählbar (z. B. k-Means oder Gaußsche Mischmodelle auf PCs, agglomeratives/hierarchisches Clustering, Leiden/Louvain auf dem Graphen); Wahl im Notebook begründen und mit dem spektralen Clustering vergleichen.
-- Bewertung gegen `study` (z. B. bereinigter Rand-Index ARI, NMI, Kreuztabelle Cluster × Tumortyp): Bilden die „ähnlichen Paare“ (READ/COAD, GBM/LGG, Plattenepithelkarzinome, CHOL/LIHC, …) gemeinsame Cluster? Finden die Verfahren die Untertypen von selbst?
+- Bewertung gegen `study` (z. B. bereinigter Rand-Index ARI, NMI, Kreuztabelle Cluster $\times$ Tumortyp): Bilden die „ähnlichen Paare“ (READ/COAD, GBM/LGG, Plattenepithelkarzinome, CHOL/LIHC, …) gemeinsame Cluster? Finden die Verfahren die Untertypen von selbst?
 - Da es um *effiziente Algorithmen* geht: Laufzeit und Speicher der Verfahren messen bzw. abschätzen und begründen (dünne Graphen, abgeschnittene Eigenzerlegung, `svds`/`eigsh`).
 - Robustheit (Seed, Eingabe 20/50 PCs vs. alle Gene, Parameter) wie im UMAP-Notebook: jeweils **eine** Sache ändern.
 
