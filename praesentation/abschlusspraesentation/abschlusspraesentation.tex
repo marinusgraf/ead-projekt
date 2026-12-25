@@ -313,10 +313,6 @@
     \node[below=0.25cm of kmeans, text width=1.8cm, align=center, font=\scriptsize, text=grau] {dort liegen die Gruppen getrennt};
   \end{tikzpicture}
   \vfill
-  \begin{kasten}
-    Der Name kommt vom \textbf{Spektrum} einer Matrix, der Menge ihrer Eigenwerte.
-    Grundlage: Folien Kapitel 7; U.~von~Luxburg, \emph{A Tutorial on Spectral Clustering}, 2007.
-  \end{kasten}
 \end{frame}
 
 % ------------------------------------------------------------------
@@ -327,23 +323,23 @@
       \begin{tikzpicture}[x=1cm,y=1cm]
         \coordinate (a1) at (0,0); \coordinate (a2) at (0.7,0.45); \coordinate (a3) at (0.25,1.15); \coordinate (a4) at (1.05,1.2);
         \coordinate (b1) at (2.75,0.2); \coordinate (b2) at (3.45,0.55); \coordinate (b3) at (3.05,1.3); \coordinate (b4) at (2.45,1.05);
-        \foreach \u/\v in {a1/a2, a1/a3, a2/a3, a2/a4, a3/a4, b1/b2, b1/b4, b2/b3, b3/b4, b1/b3}
-          \draw[blaurand, line width=1.1pt] (\u) -- (\v);
-        \draw[orange, line width=0.6pt, dashed] (a4) -- (b4);
+        % Strichstärke = Gewicht: kurze Kanten stark, lange schwach
+        \foreach \u/\v/\w in {a1/a2/1.8, a1/a3/1.1, a2/a3/1.4, a2/a4/1.3, a3/a4/1.5, b1/b2/1.7, b1/b4/1.2, b2/b3/1.4, b3/b4/1.6, b1/b3/0.9}
+          \draw[blaurand, line width=\w pt] (\u) -- (\v);
+        \draw[blaurand, line width=0.4pt] (a4) -- (b4);
         \foreach \p in {a1,a2,a3,a4} \fill[blau] (\p) circle (3pt);
         \foreach \p in {b1,b2,b3,b4} \fill[petrol] (\p) circle (3pt);
-        \node[font=\scriptsize, text=orange] at (1.75,1.42) {schwach};
-        \node[font=\scriptsize, text=grau, align=center] at (1.75,-0.65) {jeder Punkt mit seinen\\$q = 2$ nächsten Nachbarn};
+        \node[font=\scriptsize, text=grau] at (1.75,1.42) {$w_{ij}$ klein};
+        \node[font=\scriptsize, text=grau, align=center] at (1.75,-0.7) {Knoten: Datenpunkte\\Strichstärke: Gewicht der Kante};
       \end{tikzpicture}
     \end{column}
     \begin{column}{0.58\textwidth}
       \small
-      \begin{itemize}\setlength{\itemsep}{0.15cm}
-        \item Jeder Datenpunkt ist ein \textbf{Knoten}. Er wird mit seinen \textbf{$q$ nächsten Nachbarn} verbunden ($q$-NN-Graph).
-        \item \textbf{Symmetrisieren:} Kante, wenn einer der beiden den anderen als Nachbarn hat (Union-Graph).
-        \item \textbf{Gewichte:} nahe Nachbarn stark, fernere schwach,
-          \[ w_{ij} = \exp\!\left(-\frac{d_{ij}^2}{2\sigma^2}\right). \]
-          Faustregel: $\sigma$ = Median der Abstände zum $q$-ten Nachbarn.
+      \begin{itemize}\setlength{\itemsep}{0.12cm}
+        \item Jeder Datenpunkt ist ein \textbf{Knoten}.
+        \item Ähnliche Punkte verbindet eine \textbf{Kante} mit einem \textbf{Gewicht} $w_{ij} \ge 0$: groß für sehr ähnliche Punkte, klein für entferntere, $w_{ij} = 0$ heißt keine Kante.
+        \item Alle Gewichte bilden die symmetrische \textbf{Gewichtsmatrix} $W$ ($n \times n$).
+        \item Zwei Entscheidungen: \textbf{Welche} Punkte verbinden wir? \textbf{Wie stark} gewichten wir die Kanten?
       \end{itemize}
       \begin{kasten}
         \small Was im Graphen nicht verbunden ist, kann \textbf{nicht} im selben Cluster landen.
@@ -353,7 +349,7 @@
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Warum nur die nächsten Nachbarn?}
+\begin{frame}{Welche Punkte verbinden wir?}
   \centering\small
   \begin{tabularx}{\textwidth}{@{}l Y Y@{}}
     \toprule
@@ -364,11 +360,54 @@
     \textbf{$q$-NN-Graph} & \textbf{jeder Punkt mit seinen $q$ nächsten Nachbarn} & \textbf{passt sich der Dichte an, höchstens $2nq$ Kanteneinträge} \\
     \bottomrule
   \end{tabularx}
-  \vspace{0.5cm}
-  \begin{kasten}
-    In vielen Dimensionen sind nur \textbf{kleine Abstände} verlässlich; große Abstände sind alle ähnlich groß.
-    Der $q$-NN-Graph verwendet genau die verlässliche Information und bleibt dünn besetzt.
-  \end{kasten}
+  \vspace{0.15cm}
+  \begin{entscheidung}
+    \small
+    \textbf{$q$-NN-Graph:} In vielen Dimensionen sind nur \textbf{kleine Abstände} verlässlich; der Graph verwendet genau diese und bleibt dünn besetzt.
+    \textbf{Union-Graph:} Kante, wenn einer der beiden Punkte den anderen zu seinen $q$ nächsten Nachbarn zählt.
+  \end{entscheidung}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Wie gewichten wir die Kanten?}
+  \begin{columns}[c]
+    \begin{column}{0.36\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.9cm,y=1.9cm]
+        \draw[linie, ->] (0,0) -- (4.3,0) node[right, font=\scriptsize, text=grau] {$d_{ij}$};
+        \draw[linie, ->] (0,0) -- (0,1.3) node[above, font=\scriptsize, text=grau] {$w_{ij}$};
+        \foreach \x in {1,2,3,4} \node[font=\tiny, text=grau] at (\x,-0.07) {\x};
+        \node[font=\tiny, text=grau] at (-0.15,1) {1};
+        \draw[grau, line width=0.9pt, dashed] (0,1) -- (4,1);
+        \draw[orange, line width=1.1pt, domain=0.78:4, samples=60] plot (\x, {1/\x});
+        \draw[blau, line width=1.1pt, domain=0:4, samples=60] plot (\x, {exp(-\x*\x/2)});
+        \draw[petrol, line width=1.1pt, domain=0:4, samples=60] plot (\x, {exp(-\x*\x/8)});
+        \node[font=\scriptsize, text=grau, anchor=west] at (2.6,1.07) {ungewichtet};
+        \node[font=\scriptsize, text=orange, anchor=west] at (1.0,1.17) {$1/d$};
+        \node[font=\scriptsize, text=blau, anchor=west] at (0.08,0.1) {Gauß, $\sigma = 1$};
+        \node[font=\scriptsize, text=petrol, anchor=west] at (2.4,0.62) {Gauß, $\sigma = 2$};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+      \footnotesize
+      \begin{tabularx}{\linewidth}{@{}l l Y@{}}
+        \toprule
+        Gewicht & $w_{ij}$ & Eigenschaft \\
+        \midrule
+        ungewichtet & $1$ & nah und fern zählen gleich \\
+        Kehrwert & $1/d_{ij}$ & unbeschränkt für kleine $d_{ij}$ \\
+        \textbf{Gauß} & $e^{-d_{ij}^2 / (2\sigma^2)}$ & höchstens 1; $\sigma$ legt fest, was „nah“ ist \\
+        Gauß, lokal & $e^{-d_{ij}^2 / (\sigma_i \sigma_j)}$ & $\sigma_i$ je Punkt, passt sich der Dichte an \\
+        \bottomrule
+      \end{tabularx}
+    \end{column}
+  \end{columns}
+  \vspace{0.15cm}
+  \begin{entscheidung}
+    \small
+    \textbf{Gauß-Gewichte mit fester Bandbreite}, wie in den Folien; Faustregel: $\sigma$ = Median der Abstände zum $q$-ten Nachbarn.
+    Die lokale Bandbreite dient als Vergleich.
+  \end{entscheidung}
 \end{frame}
 
 % ------------------------------------------------------------------
