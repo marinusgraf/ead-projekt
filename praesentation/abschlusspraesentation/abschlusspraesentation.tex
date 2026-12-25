@@ -1,0 +1,580 @@
+% Abschlusspräsentation EAD-Projekt: TCGA PanCanAtlas
+% Übersetzen mit:  latexmk -lualatex abschlusspraesentation.tex   (im Ordner praesentation/abschlusspraesentation/)
+% Abbildungen für den Rückblick stammen aus ../zwischenpraesentation/ (erzeugt mit praesentation/zwischenpraesentation/abbildungen.py)
+% Vorlage und Makros übernommen aus zwischenpraesentation.tex
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage{fontspec}
+\usefonttheme{professionalfonts}
+\setsansfont{Fira Sans}[UprightFont=*-Regular, BoldFont=*-SemiBold, ItalicFont=*-Italic, BoldItalicFont=*-SemiBoldItalic]
+\usepackage[ngerman]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,arrows.meta,decorations.pathreplacing,shapes.misc}
+\usepackage[most]{tcolorbox}
+\graphicspath{{../zwischenpraesentation/}}
+
+% ------------------------------------------------------------------ Farben (aus der Vorlage slides-handout.pdf)
+\definecolor{titelbalken}{HTML}{344956}
+\definecolor{text}{HTML}{17212B}
+\definecolor{grau}{HTML}{5C6872}
+\definecolor{linie}{HTML}{D3D8DC}
+\definecolor{petrol}{HTML}{006460}
+\definecolor{petrolhell}{HTML}{F2F8F8}
+\definecolor{blau}{HTML}{005F9E}
+\definecolor{blaurand}{HTML}{669FC5}
+\definecolor{blauhell}{HTML}{F2F7FA}
+\definecolor{orange}{HTML}{E9A03B}
+\definecolor{dunkel}{HTML}{1C2A36}
+
+% ------------------------------------------------------------------ Beamer-Vorlagen
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=text}
+\setbeamercolor{alerted text}{fg=blau}
+\setbeamercolor{structure}{fg=titelbalken}
+\setbeamerfont{frametitle}{size=\large}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.1ex,leftskip=0.5cm]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}}
+\setbeamercolor{frametitle}{bg=titelbalken,fg=white}
+\newcommand{\vortragende}{}
+\setbeamertemplate{footline}{%
+  \usebeamerfont{footline}\color{grau}\scriptsize\hspace*{0.45cm}\vortragende\hfill\insertframenumber\hspace*{0.45cm}\vspace*{0.3cm}}
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\color{titelbalken}\textbf{--}}}
+\setbeamertemplate{itemize subitem}{\color{grau}\textbf{--}}
+\setbeamertemplate{enumerate item}{\color{titelbalken}\textbf{\insertenumlabel.}}
+\setlength{\leftmargini}{1.2em}
+\setbeamersize{text margin left=0.9cm, text margin right=0.9cm}
+
+% ------------------------------------------------------------------ Kästen wie in der Vorlage
+% Kasten mit hellblauem Grund und blauem Rand, optional mit Überschrift
+\newtcolorbox{kasten}[1][]{enhanced, colback=blauhell, colframe=blaurand, boxrule=0.5pt, arc=2pt,
+  left=5pt, right=5pt, top=3pt, bottom=3pt, fontupper=\color{text}\raggedright,
+  #1}
+\newcommand{\kastentitel}[1]{{\color{blau}\textbf{#1}}\par\smallskip}
+% Beispiel-Kasten: Petrol-Titelzeile, heller Grund
+\newtcolorbox{beispiel}[2][]{enhanced, colback=petrolhell, colframe=petrolhell, coltitle=white, colbacktitle=petrol,
+  boxrule=0pt, arc=0pt, left=5pt, right=5pt, top=3pt, bottom=3pt, toptitle=1.5pt, bottomtitle=1.5pt,
+  title={\textbf{Beispiel}\enspace #2}, #1}
+
+\newcommand{\gen}[1]{\texttt{#1}}
+\newcommand{\quelle}[1]{\par\vspace{2pt}{\color{grau}\tiny #1}}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% ------------------------------------------------------------------ Titelseite und Abschnittsseiten
+\newcommand{\titelgrafik}{%
+  % kleine Expressionsmatrix: Zeilen = Proben (links nach Tumortyp eingefärbt), Spalten = Gene
+  \begin{tikzpicture}[x=0.27cm,y=0.27cm]
+    \pgfmathsetseed{7}
+    \foreach \r in {0,...,13} {
+      \pgfmathtruncatemacro{\gruppe}{\r/5}
+      \ifcase\gruppe \def\gf{blau}\or \def\gf{petrol}\else \def\gf{orange}\fi
+      \fill[\gf] (-1.2,-\r) rectangle ++(0.75,-0.9);
+      \foreach \c in {0,...,9} {
+        \pgfmathsetmacro{\basis}{(\gruppe==0 && \c<3) || (\gruppe==1 && \c>3 && \c<7) || (\gruppe==2 && \c>6) ? 70 : 12}
+        \pgfmathsetmacro{\w}{max(4,min(95,\basis+22*rnd-11))}
+        \fill[blau!\w!white] (\c,-\r) rectangle ++(0.9,-0.9);
+      }
+    }
+    \node[anchor=south,font=\scriptsize,text=grau] at (4.95,0.15) {Gene};
+    \node[anchor=south,font=\scriptsize,text=grau,rotate=90] at (-1.5,-6.95) {Proben};
+  \end{tikzpicture}}
+
+\setbeamertemplate{title page}{%
+  \begin{minipage}[c]{0.66\textwidth}\raggedright
+    {\usebeamerfont{title}\Large\bfseries\color{text}\inserttitle\par}
+    \vspace{0.45cm}
+    {\color{grau}\insertsubtitle\par}
+    \vspace{0.35cm}
+    {\color{linie}\rule{\linewidth}{0.5pt}}\par
+    \vspace{0.4cm}
+    {\small\insertauthor\par\vspace{0.15cm}\color{grau}\insertinstitute\par\vspace{0.1cm}\insertdate\par}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.3\textwidth}\centering\titelgrafik\end{minipage}}
+
+\newcommand{\abschnittsfolie}[2][]{%
+  \gdef\vortragende{#1}%
+  \begin{frame}[plain,noframenumbering]
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[dunkel] ($(current page.north east)+(-0.42\paperwidth,0)$) rectangle (current page.south east);
+      \begin{scope}[shift={($(current page.south east)+(-0.42\paperwidth,0)$)}]
+        \pgfmathsetseed{3}
+        \foreach \i in {1,...,9} \draw[white,opacity=0.06] (0,\i*0.95) -- (0.42\paperwidth,\i*0.95);
+        \foreach \i in {1,...,7} \draw[white,opacity=0.06] (\i*0.95,0) -- (\i*0.95,\paperheight);
+        \foreach \i in {1,...,14} {
+          \pgfmathsetmacro{\px}{0.4+5.9*rnd}\pgfmathsetmacro{\py}{0.4+8.2*rnd}
+          \pgfmathtruncatemacro{\f}{3*rnd}
+          \ifcase\f \def\pf{orange}\or \def\pf{blaurand}\else \def\pf{petrolhell}\fi
+          \fill[\pf,opacity=0.85] (\px,\py) circle (1.3pt);
+          \fill[\pf,opacity=0.15] (\px,\py) circle (4pt);
+        }
+      \end{scope}
+    \end{tikzpicture}
+    \begin{minipage}{0.5\textwidth}
+      {\LARGE\bfseries\color{text}#2\par}
+      \vspace{0.5cm}{\color{linie}\rule{\linewidth}{0.5pt}}\par
+      \vspace{0.3cm}{\color{grau}#1}
+    \end{minipage}
+  \end{frame}}
+
+
+% ------------------------------------------------------------------ Entscheidungen und Abbildungen
+% Entscheidungs-Kasten: Petrol-Titelzeile „Entscheidung“
+\newtcolorbox{entscheidung}[1][]{enhanced, colback=petrolhell, colframe=petrol, boxrule=0.6pt, arc=2pt, coltitle=white, colbacktitle=petrol,
+  left=6pt, right=6pt, top=4pt, bottom=4pt, toptitle=2pt, bottomtitle=2pt, fonttitle=\bfseries,
+  title={Entscheidung}, fontupper=\color{text}\raggedright, #1}
+\newcommand{\bild}[2][\textwidth]{{\centering\includegraphics[width=#1]{abbildungen/#2}\par}}
+\newcommand{\gross}[1]{{\Large\bfseries\color{petrol}#1}}
+% Kennzahl: große Zahl mit kurzer Beschriftung
+\newcommand{\kennzahl}[2]{\begin{minipage}[t]{0.3\textwidth}\centering{\LARGE\bfseries\color{blau}#1}\par\vspace{2pt}{\scriptsize\color{grau}#2}\end{minipage}}
+
+
+% ------------------------------------------------------------------ Angaben
+\title{Welche Tumortypen ähneln sich\\in ihrer Genexpression?}
+\subtitle{Abschlusspräsentation: Clustering}
+\author{Marinus Graf, Noah Hoßbach,\\Wilfred Tomani Tela, Verena Trollmann}
+\institute{Effiziente Algorithmen in Data Science und KI}
+\date{Wintersemester 2026/27}
+
+% Gemeinsame Zeichnung: zwei Dreiecke mit schwacher Brücke (Folien „Graphschnitt“ und „Beispiel“)
+\tikzset{
+  knoten/.style={circle, draw=titelbalken, fill=white, line width=0.6pt, minimum size=0.55cm, inner sep=0pt, font=\small\bfseries},
+  kante/.style={draw=titelbalken, line width=1.2pt},
+  bruecke/.style={draw=orange, line width=0.6pt, dashed},
+  schritt/.style={rectangle, rounded corners=2pt, draw=blaurand, fill=blauhell, line width=0.5pt, text width=1.75cm,
+                  minimum height=1.25cm, align=center, font=\footnotesize},
+}
+
+\begin{document}
+
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+% ==================================================================
+\abschnittsfolie{1.\enspace Rückblick:\\Zwischen\-präsentation}
+
+\begin{frame}{Forschungsfrage}
+  \centering
+  \vfill
+  {\large\bfseries\color{petrol}Welche Tumortypen ähneln sich in ihrer Genexpression?\par}
+  \vspace{0.1cm}
+  {\small\color{grau}Welche liegen nah beieinander, welche sind klar abgegrenzt, und lässt sich das erklären?\par}
+  \vspace{0.25cm}
+  \begin{tikzpicture}[>={Stealth[length=6pt]},scale=1.1,every node/.style={transform shape}]
+    % links: Matrix
+    \begin{scope}[x=0.2cm,y=0.2cm]
+      \pgfmathsetseed{7}
+      \foreach \r in {0,...,11} {
+        \pgfmathtruncatemacro{\gruppe}{\r/4}
+        \ifcase\gruppe \def\gf{blau}\or \def\gf{petrol}\else \def\gf{orange}\fi
+        \fill[\gf] (-1.2,-\r) rectangle ++(0.75,-0.9);
+        \foreach \c in {0,...,13} {
+          \pgfmathsetmacro{\basis}{(\gruppe==0 && \c<4) || (\gruppe==1 && \c>4 && \c<9) || (\gruppe==2 && \c>9) ? 70 : 12}
+          \pgfmathsetmacro{\w}{max(4,min(95,\basis+22*rnd-11))}
+          \fill[blau!\w!white] (\c,-\r) rectangle ++(0.9,-0.9);
+        }
+      }
+      \node[anchor=north,font=\scriptsize,text=grau,align=center] at (6.4,-12.3) {11.069 Proben $\times$ 20.531 Gene\\jede Probe: ein Punkt in 20.531 Dimensionen};
+    \end{scope}
+    % Pfeil
+    \draw[->,petrol,line width=1.4pt] (3.3,-1.2) -- (5.6,-1.2);
+    \node[font=\footnotesize\bfseries,text=petrol,anchor=south] at (4.45,-1.1) {Dimensions-};
+    \node[font=\footnotesize\bfseries,text=petrol,anchor=north] at (4.45,-1.3) {reduktion};
+    % rechts: Punktwolke in zwei Dimensionen
+    \begin{scope}[shift={(6.2,-2.45)}]
+      \draw[linie] (0,0) rectangle (4.2,2.5);
+      \pgfmathsetseed{11}
+      \foreach \cx/\cy/\f in {0.9/1.75/blau,1.55/0.8/petrol,3.3/1.2/orange} {
+        \foreach \i in {1,...,16} {
+          \pgfmathsetmacro{\px}{\cx+0.4*(rnd+rnd-1)}
+          \pgfmathsetmacro{\py}{\cy+0.3*(rnd+rnd-1)}
+          \fill[\f,opacity=0.85] (\px,\py) circle (1.4pt);
+        }
+      }
+      \draw[<->,grau] (1.05,1.45) -- (1.35,1.05);
+      \node[font=\tiny,text=grau,anchor=south west] at (0.08,0.08) {nah: ähnlich};
+      \draw[<->,grau] (2.05,1.0) -- (2.8,1.15);
+      \node[font=\tiny,text=grau,anchor=south] at (3.3,0.08) {fern: verschieden};
+      \node[anchor=north,font=\scriptsize,text=grau,align=center] at (2.1,-0.06) {jede Probe: ein Punkt in 2 Dimensionen\\Farbe: Tumortyp};
+    \end{scope}
+  \end{tikzpicture}
+  \vfill
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Ergebnisse der Hauptkomponentenanalyse}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}
+      \bild[\linewidth]{pca_12.pdf}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \small
+      \begin{itemize}\setlength{\itemsep}{0.08cm}
+        \item \textbf{Gewebe ordnet:} Die Achsen sind Gewebeprogramme, etwa Nervengewebe gegen Epithel.
+        \item \textbf{Abseits liegen} Hirntumoren, Leber, Leukämie, Nieren, Melanome, Prostata.
+        \item \textbf{Die Karzinome überlappen} in wenigen Achsen.
+      \end{itemize}
+      \vspace{0.1cm}
+      \centering\scriptsize
+      \begin{tabular}{@{}rrr@{}}
+        \toprule
+        Achsen & Varianz & \shortstack[r]{Nachbarn aus dem-\\selben Tumortyp} \\
+        \midrule
+        2  & 21\,\% & 27\,\% \\
+        10 & 51\,\% & 74\,\% \\
+        \textbf{50} & \textbf{71\,\%} & \textbf{84\,\%} \\
+        alle Gene & 100\,\% & 86\,\% \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Ergebnisse von UMAP}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.36\textwidth}
+      \centering
+      {\small\bfseries\color{blau}UMAP auf allen 9.089 Genen}\\[2pt]
+      \includegraphics[height=3.6cm,width=\linewidth,keepaspectratio]{umap_abbildungen/umap_gene.png}
+    \end{column}
+    \begin{column}{0.6\textwidth}
+      \small
+      \begin{itemize}\setlength{\itemsep}{0.08cm}
+        \item \textbf{Klar abgegrenzt:} 85,6\,\% der Nachbarn stammen aus dem eigenen Tumortyp.
+        \item \textbf{Ähnlich:} Dick- und Mastdarm, Plattenepithelkarzinome verschiedener Organe, Gallengang und Leber.
+        \item \textbf{Gewebe vor Organ:} Adenokarzinome der Speiseröhre liegen beim Magen, ihre Plattenepithelkarzinome bei Kopf-Hals und Lunge.
+        \item \textbf{Bild $\neq$ Messung:} Nur 27,3\,\% der Nachbarn bleiben im Bild erhalten.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{3pt}
+  \begin{kasten}
+    \small \textbf{Offene Frage:} Finden Clustering-Verfahren diese Gruppen auch ohne die Tumortypen?
+  \end{kasten}
+\end{frame}
+
+% ==================================================================
+\abschnittsfolie{2.\enspace Spektrales Clustering}
+
+% ------------------------------------------------------------------
+\begin{frame}{Warum clustern wir nach der Hauptkomponentenanalyse?}
+  \centering
+  \kennzahl{71\,\%}{der Varianz in den ersten\\50 Hauptkomponenten}\hfill
+  \kennzahl{84\,\%}{Nachbarn aus dem eigenen Tumortyp\\(alle 9.089 Gene: 86\,\%)}\hfill
+  \kennzahl{180-mal}{weniger Rechenschritte für\\die Nachbarsuche}
+  \vspace{0.3cm}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{kasten}
+        \kastentitel{50 Hauptkomponenten}
+        \small
+        \begin{itemize}
+          \item kaum Verlust an Ähnlichkeit, weniger Rauschen aus den späten Komponenten
+          \item linear: Abstände bleiben sinnvoll, ohne Zufall
+          \item jeder Abstand über 50 statt 9.089 Werte
+        \end{itemize}
+      \end{kasten}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{kasten}[colback=white, colframe=linie]
+        \kastentitel{nicht auf dem UMAP-Bild}
+        \small
+        \begin{itemize}
+          \item nur 27\,\% der Nachbarn bleiben erhalten
+          \item Lage der Gruppen hängt vom Zufallsstartwert ab
+          \item Inseln entstehen teilweise erst durch UMAP selbst
+        \end{itemize}
+      \end{kasten}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Das Vorgehen in vier Schritten}
+  \vfill
+  \centering
+  \begin{tikzpicture}[node distance=0.38cm, >={Stealth[length=2mm]}]
+    \node[schritt, fill=white, draw=linie] (daten) {Datenpunkte\\$x_1, \dots, x_n$};
+    \node[schritt, right=of daten] (graph) {\textbf{1.}~Ähnlich-\\keitsgraph $W$};
+    \node[schritt, right=of graph] (laplace) {\textbf{2.}~Graph\-schnitt als Ziel};
+    \node[schritt, right=of laplace] (eigen) {\textbf{3.}~$k$ Eigenvektoren von $L$};
+    \node[schritt, right=of eigen] (kmeans) {\textbf{4.}~k-Means auf den Zeilen};
+    \node[schritt, right=of kmeans, fill=petrolhell, draw=petrol, text width=1.2cm] (cluster) {\textbf{Cluster}};
+    \foreach \a/\b in {daten/graph, graph/laplace, laplace/eigen, eigen/kmeans, kmeans/cluster} \draw[->, titelbalken, line width=0.8pt] (\a) -- (\b);
+    \node[below=0.25cm of graph, text width=1.8cm, align=center, font=\scriptsize, text=grau] {ähnliche Punkte verbinden};
+    \node[below=0.25cm of laplace, text width=1.8cm, align=center, font=\scriptsize, text=grau] {wenig Gewicht durchtrennen};
+    \node[below=0.25cm of eigen, text width=1.8cm, align=center, font=\scriptsize, text=grau] {Näherung, die effizient lösbar ist};
+    \node[below=0.25cm of kmeans, text width=1.8cm, align=center, font=\scriptsize, text=grau] {dort liegen die Gruppen getrennt};
+  \end{tikzpicture}
+  \vfill
+  \begin{kasten}
+    Der Name kommt vom \textbf{Spektrum} einer Matrix, der Menge ihrer Eigenwerte.
+    Grundlage: Folien Kapitel 7; U.~von~Luxburg, \emph{A Tutorial on Spectral Clustering}, 2007.
+  \end{kasten}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Schritt 1: Der Ähnlichkeitsgraph}
+  \begin{columns}[c]
+    \begin{column}{0.4\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \coordinate (a1) at (0,0); \coordinate (a2) at (0.7,0.45); \coordinate (a3) at (0.25,1.15); \coordinate (a4) at (1.05,1.2);
+        \coordinate (b1) at (2.75,0.2); \coordinate (b2) at (3.45,0.55); \coordinate (b3) at (3.05,1.3); \coordinate (b4) at (2.45,1.05);
+        \foreach \u/\v in {a1/a2, a1/a3, a2/a3, a2/a4, a3/a4, b1/b2, b1/b4, b2/b3, b3/b4, b1/b3}
+          \draw[blaurand, line width=1.1pt] (\u) -- (\v);
+        \draw[orange, line width=0.6pt, dashed] (a4) -- (b4);
+        \foreach \p in {a1,a2,a3,a4} \fill[blau] (\p) circle (3pt);
+        \foreach \p in {b1,b2,b3,b4} \fill[petrol] (\p) circle (3pt);
+        \node[font=\scriptsize, text=orange] at (1.75,1.42) {schwach};
+        \node[font=\scriptsize, text=grau, align=center] at (1.75,-0.65) {jeder Punkt mit seinen\\$q = 2$ nächsten Nachbarn};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \small
+      \begin{itemize}\setlength{\itemsep}{0.15cm}
+        \item Jeder Datenpunkt ist ein \textbf{Knoten}. Er wird mit seinen \textbf{$q$ nächsten Nachbarn} verbunden ($q$-NN-Graph).
+        \item \textbf{Symmetrisieren:} Kante, wenn einer der beiden den anderen als Nachbarn hat (Union-Graph).
+        \item \textbf{Gewichte:} nahe Nachbarn stark, fernere schwach,
+          \[ w_{ij} = \exp\!\left(-\frac{d_{ij}^2}{2\sigma^2}\right). \]
+          Faustregel: $\sigma$ = Median der Abstände zum $q$-ten Nachbarn.
+      \end{itemize}
+      \begin{kasten}
+        \small Was im Graphen nicht verbunden ist, kann \textbf{nicht} im selben Cluster landen.
+      \end{kasten}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Warum nur die nächsten Nachbarn?}
+  \centering\small
+  \begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+    \toprule
+    Graph & Kanten & Folge \\
+    \midrule
+    vollständig & alle $n(n-1)/2$ Paare & quadratischer Speicher; viele schwache Kanten zu fernen Punkten verwischen die Gruppen \\
+    $\varepsilon$-Graph & alle Paare mit Abstand $\le \varepsilon$ & ein fester Radius passt nicht für dichte und dünne Gruppen zugleich \\
+    \textbf{$q$-NN-Graph} & \textbf{jeder Punkt mit seinen $q$ nächsten Nachbarn} & \textbf{passt sich der Dichte an, höchstens $2nq$ Kanteneinträge} \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.5cm}
+  \begin{kasten}
+    In vielen Dimensionen sind nur \textbf{kleine Abstände} verlässlich; große Abstände sind alle ähnlich groß.
+    Der $q$-NN-Graph verwendet genau die verlässliche Information und bleibt dünn besetzt.
+  \end{kasten}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Schritt 2: Clustering als Graphschnitt}
+  \begin{columns}[c]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \node[knoten] (A) at (0,0) {A}; \node[knoten] (B) at (0,1.5) {B}; \node[knoten] (C) at (1.2,0.75) {C};
+        \node[knoten] (D) at (2.7,0.75) {D}; \node[knoten] (E) at (3.9,0) {E}; \node[knoten] (F) at (3.9,1.5) {F};
+        \foreach \u/\v in {A/B, A/C, B/C, D/E, D/F, E/F} \draw[kante] (\u) -- (\v);
+        \draw[bruecke] (C) -- node[above, font=\scriptsize, text=orange] {0,1} (D);
+        \draw[grau, dashed] (1.95,-0.5) -- (1.95,2.0);
+        \node[font=\small\bfseries, text=blau] at (0.5,2.25) {$A$};
+        \node[font=\small\bfseries, text=petrol] at (3.4,2.25) {$\bar A$};
+        \node[font=\scriptsize, text=grau, align=center] at (1.95,-0.9) {Kantengewicht 1, Brücke 0,1};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \small
+      \begin{itemize}\setlength{\itemsep}{0.12cm}
+        \item \textbf{Schnitt:} Gewicht der Kanten, die aus $A$ hinausführen, $\mathrm{cut}(A, \bar A)$.
+        \item Den Schnitt allein zu minimieren, schneidet meist nur \textbf{einen einzelnen Punkt} ab.
+        \item Deshalb im Verhältnis zur Größe, gemessen als \textbf{Volumen} $\mathrm{vol}(A) = \sum_{i \in A} d_i$ mit dem Grad $d_i = \sum_j w_{ij}$:
+      \end{itemize}
+      \[ \mathrm{Ncut}(A_1, \dots, A_k) = \sum_{l=1}^{k} \frac{\mathrm{cut}(A_l, \bar A_l)}{\mathrm{vol}(A_l)} \]
+      \begin{kasten}
+        \small \textbf{Normalized Cut:} wenig Gewicht nach außen, viel innen. Das Minimum zu finden ist aber \textbf{NP-schwer}.
+      \end{kasten}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Schritt 3: Relaxation führt auf Eigenvektoren}
+  \begin{columns}[t]
+    \begin{column}{0.5\textwidth}
+      \kastentitel{Laplace-Matrix}
+      \small
+      $D = \mathrm{diag}(d_1, \dots, d_n)$, \quad $L = D - W$
+      \[ z^\top L z = \sum_{\{i,j\} \in E} w_{ij} (z_i - z_j)^2 \]
+      Nur Kanten mit verschiedenen Werten an ihren Enden zählen.
+      \par\medskip
+      \kastentitel{Normalized Cut als Matrix}
+      Eine Aufteilung als Indikatormatrix $H$ mit $h_{il} = 1/\sqrt{\mathrm{vol}(A_l)}$ für $i \in A_l$, sonst 0:
+      \[ \mathrm{Ncut} = \mathrm{tr}\left(H^\top L H\right), \qquad H^\top D H = I \]
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \kastentitel{Relaxation}
+      \small
+      Statt nur Indikatormatrizen \textbf{alle} reellen $H$ mit $H^\top D H = I$ zulassen. Dann ist das Problem leicht:
+      \[ \min \mathrm{tr}\left(H^\top L H\right) = \lambda_1 + \dots + \lambda_k \]
+      gelöst von den Eigenvektoren zu den $k$ kleinsten Eigenwerten von
+      \[ L z = \lambda D z . \]
+      \begin{kasten}
+        \small Minimum über eine \textbf{größere} Menge: $\lambda_1 + \dots + \lambda_k \le$ kleinster Ncut, eine untere Schranke.
+      \end{kasten}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Beispiel: Was die Eigenvektoren zeigen}
+  \begin{columns}[c]
+    \begin{column}{0.4\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \node[knoten, fill=blauhell] (A) at (0,0) {A}; \node[knoten, fill=blauhell] (B) at (0,1.5) {B}; \node[knoten, fill=blauhell] (C) at (1.2,0.75) {C};
+        \node[knoten, fill=petrolhell] (D) at (2.7,0.75) {D}; \node[knoten, fill=petrolhell] (E) at (3.9,0) {E}; \node[knoten, fill=petrolhell] (F) at (3.9,1.5) {F};
+        \foreach \u/\v in {A/B, A/C, B/C, D/E, D/F, E/F} \draw[kante] (\u) -- (\v);
+        \draw[bruecke] (C) -- (D);
+        \foreach \k/\w/\pos in {A/{+0,29}/below, B/{+0,29}/above, C/{+0,27}/below, D/{$-$0,27}/below, E/{$-$0,29}/below, F/{$-$0,29}/above}
+          \node[\pos=1pt of \k, font=\scriptsize\bfseries, text=blau] {\w};
+        \node[font=\scriptsize, text=grau] at (1.95,-1.0) {Werte des 2.~Eigenvektors $z_2$};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \small
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        & $\lambda_1$ & $\lambda_2$ & $\lambda_3$ \\
+        \midrule
+        Eigenwert & 0 & 0,031 & 1,45 \\
+        \bottomrule
+      \end{tabular}
+      \begin{itemize}\setlength{\itemsep}{0.12cm}
+        \item $z_2$ (\textbf{Fiedler-Vektor}) ist im einen Dreieck positiv, im anderen negativ: Er springt genau an der \textbf{schwachen Brücke}.
+        \item Ein Sprung über starke Kanten wäre teuer, über die Brücke ist er billig.
+        \item $\lambda_2 = 0{,}031$ liegt knapp unter dem Ncut dieses Schnitts ($\approx 0{,}033$).
+        \item Danach folgt eine \textbf{große Lücke}: $z_3$ müsste innerhalb eines Dreiecks variieren. Der Graph hat zwei Gruppen.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Schritt 4: k-Means auf den Eigenvektoren}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \node[font=\footnotesize] at (-1.6,0) {$U = \begin{pmatrix}
+          z_1 & z_2 \\[-2pt] \hline
+          -0{,}29 & \phantom{-}0{,}29 \\ -0{,}29 & \phantom{-}0{,}29 \\ -0{,}29 & \phantom{-}0{,}27 \\
+          -0{,}29 & -0{,}27 \\ -0{,}29 & -0{,}29 \\ -0{,}29 & -0{,}29 \end{pmatrix}
+          \begin{matrix} \\[-2pt] \text{A} \\ \text{B} \\ \text{C} \\ \text{D} \\ \text{E} \\ \text{F} \end{matrix}$};
+        \begin{scope}[shift={(1.25,0)}]
+          \draw[linie, ->] (0,-1.25) -- (0,1.3) node[above, font=\scriptsize, text=grau] {$z_2$};
+          \draw[linie, ->] (-0.9,0) -- (0.3,0) node[right, font=\scriptsize, text=grau] {$z_1$};
+          \fill[blau] (-0.6,1.0) circle (3pt); \fill[blau] (-0.6,0.93) circle (3pt);
+          \node[right, font=\scriptsize, text=blau] at (0.05,0.96) {A, B, C};
+          \fill[petrol] (-0.6,-1.0) circle (3pt); \fill[petrol] (-0.6,-0.93) circle (3pt);
+          \node[right, font=\scriptsize, text=petrol] at (0.05,-0.96) {D, E, F};
+        \end{scope}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \small
+      \begin{itemize}\setlength{\itemsep}{0.15cm}
+        \item Die $k$ Eigenvektoren bilden die Matrix $U$ ($n \times k$). \textbf{Jede Zeile} ist eine neue Koordinate des Punktes: die \textbf{spektrale Einbettung}.
+        \item Punkte einer Gruppe haben dort \textbf{fast dieselbe Zeile}: Die Eigenvektoren sind gedrehte Indikatoren der Gruppen.
+        \item Darauf findet \textbf{k-Means} die Gruppen leicht, denn hier sind sie wirklich kompakte Punktwolken.
+      \end{itemize}
+      \begin{kasten}
+        \small Je schwächer die Gruppen untereinander verbunden sind, desto näher liegt $U$ an einer gedrehten Indikatormatrix.
+      \end{kasten}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Wie viele Cluster?}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.42cm,y=2.4cm]
+        \draw[linie, ->] (0.3,0) -- (11,0) node[right, font=\scriptsize, text=grau] {$k$};
+        \draw[linie, ->] (0.3,0) -- (0.3,1.15) node[above, font=\scriptsize, text=grau] {$\lambda_k$};
+        \foreach \k/\l in {1/0.0, 2/0.02, 3/0.04, 4/0.06, 5/0.75, 6/0.8, 7/0.86, 8/0.9, 9/0.93, 10/0.97}
+          \fill[blau] (\k,\l) circle (2.6pt);
+        \draw[orange, line width=0.8pt, <->] (4.6,0.08) -- node[right, font=\scriptsize, text=orange] {Lücke} (4.6,0.73);
+        \foreach \k in {1,...,10} \node[font=\tiny, text=grau] at (\k,-0.07) {\k};
+        \node[font=\scriptsize, text=grau] at (5.6,-0.25) {schematisch: vier Gruppen};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \small
+      \begin{itemize}\setlength{\itemsep}{0.15cm}
+        \item \textbf{Eigenlücke:} Eine deutliche Lücke nach $k$ kleinen Eigenwerten spricht für $k$ gut getrennte Gruppen.
+        \item \textbf{Getrennte Teile} des Graphen haben den Eigenwert 0, jeder wird zwangsläufig ein eigenes Cluster.
+        \item \textbf{Stabilität:} zweimal 80\,\% der Punkte ziehen, beide clustern, mit dem bereinigten Rand-Index vergleichen. Stabil heißt aber noch nicht richtig.
+      \end{itemize}
+      \begin{kasten}
+        \small $k$ und alle Parameter wählen wir \textbf{ohne die Tumortypen}. Sonst würde aus dem unüberwachten ein überwachtes Verfahren.
+      \end{kasten}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Effizient rechnen}
+  \centering\small
+  \begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+    \toprule
+    Schritt & naiv & effizient \\
+    \midrule
+    Graph & alle Paare: $n^2$ Einträge & $q$-NN-Graph, \textbf{dünn besetzt}: höchstens $2nq$ Einträge \\
+    Eigenvektoren & volle Zerlegung: $O(n^3)$ & nur die gesuchten, \textbf{Lanczos-Verfahren} (\texttt{eigsh}): je Schritt $O(nq)$ \\
+    mehrere $k$ & je $k$ alles neu & einmal genug Eigenvektoren, danach nur k-Means \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.45cm}
+  \begin{kasten}
+    \kastentitel{Trick für die Eigenvektoren}
+    Die \textbf{kleinsten} Eigenwerte von $L_{\mathrm{sym}} = I - D^{-1/2} W D^{-1/2}$ sind die \textbf{größten} von $M = D^{-1/2} W D^{-1/2}$.
+    Große Eigenwerte findet das Lanczos-Verfahren schnell. Zurück zu $L z = \lambda D z$ mit $z = D^{-1/2} u$.
+  \end{kasten}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Das Verfahren auf einen Blick}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \begin{kasten}
+        \kastentitel{Normalisiertes spektrales Clustering}
+        \small
+        \begin{enumerate}\setlength{\itemsep}{0.1cm}
+          \item $q$-NN-Graph (Union) mit Gauß-Gewichten bauen $\to W$
+          \item Grade $D$ und Laplace-Matrix $L = D - W$
+          \item Eigenvektoren von $L z = \lambda D z$ zu den $k$ kleinsten Eigenwerten $\to U$
+          \item k-Means mit $k$ Clustern auf den Zeilen von $U$
+        \end{enumerate}
+      \end{kasten}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \small
+      \kastentitel{Drei Entscheidungen}
+      \begin{itemize}\setlength{\itemsep}{0.12cm}
+        \item \textbf{$q$}: Zahl der Nachbarn
+        \item \textbf{$\sigma$}: was als „nah“ gilt
+        \item \textbf{$k$}: Zahl der Cluster, aus Eigenlücke und Stabilität
+      \end{itemize}
+      \vspace{0.2cm}
+      {\color{grau}\footnotesize Dazu die Eingabe: in welchem Raum die Nachbarn gesucht werden.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

@@ -1,9 +1,9 @@
 """Abbildungen für die Zwischenpräsentation.
 
-Aufruf aus dem Projektordner:  .venv/bin/python praesentation/abbildungen.py
+Aufruf aus dem Projektordner:  .venv/bin/python praesentation/zwischenpraesentation/abbildungen.py
 Voraussetzung: notebooks/aufbereitung.ipynb, notebooks/pca.ipynb und notebooks/umap.ipynb wurden einmal ausgeführt
 (Binärdatei der Rohmatrix, aufbereitete Matrix, Hauptkomponenten, UMAP-Einbettung).
-Die Rechnungen folgen den Notebooks. Erzeugt werden nur die Abbildungen, die zwischenpraesentation.tex verwendet.
+Die Rechnungen folgen den Notebooks. Erzeugt werden nur die Abbildungen, die zwischenpraesentation.tex verwendet; die Abschlusspräsentation greift für den Rückblick darauf zu.
 """
 import warnings
 from pathlib import Path
@@ -18,7 +18,7 @@ warnings.filterwarnings("ignore", message="IProgress not found")
 warnings.filterwarnings("ignore", message="n_jobs value")
 
 DATA_DIR = Path("data/pancanatlas")
-OUT = Path("praesentation/abbildungen")
+OUT = Path("praesentation/zwischenpraesentation/abbildungen")
 OUT.mkdir(parents=True, exist_ok=True)
 SEED = 0
 
@@ -514,7 +514,7 @@ with plt.rc_context(mpl.rcParamsDefault):
         m = study == t
         ax.scatter(E[m, 0], E[m, 1], s=18, alpha=0.8, color=f, linewidths=0)
     ax.set(xticks=[], yticks=[], xlabel="UMAP 1", ylabel="UMAP 2")
-    fig.savefig("praesentation/umap_abbildungen/umap_gene.png", dpi=100)
+    fig.savefig("praesentation/zwischenpraesentation/umap_abbildungen/umap_gene.png", dpi=100)
     plt.close(fig)
 
 # Redundanz ohne bestimmtes Verfahren: stärkste Korrelation jedes Gens mit einem anderen Gen

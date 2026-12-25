@@ -21,7 +21,8 @@ Vorgegeben bzw. vereinbart: Hauptkomponentenanalyse (PCA) plus ein weiteres Verf
 | Aufbereitung als parametrisierte Funktion, Prüfungen | fertig | `notebooks/aufbereitung.ipynb` |
 | PCA | fertig | `notebooks/pca.ipynb` |
 | UMAP (Erklärung und Anwendung) | fertig | `umap_erklaerung.md`, `notebooks/umap.ipynb` |
-| Zwischenpräsentation | gehalten | `praesentation/` |
+| Zwischenpräsentation | gehalten | `praesentation/zwischenpraesentation/` |
+| Abschlusspräsentation: Rückblick, spektrales Clustering (Vorgehen) | begonnen | `praesentation/abschlusspraesentation/` |
 | Spektrales Clustering: Erklärung, Bezug zur Forschungsfrage, Entscheidungen | fertig | `spektrales_clustering/` |
 | Spektrales Clustering auf den ersten 50 PCs | fertig | `notebooks/spektrales_clustering.ipynb` |
 | Zweites Clustering-Verfahren: hierarchisches Clustering (Ward) auf den ersten 50 PCs | fertig | `notebooks/hierarchisches_clustering.ipynb`, `hierarchisches_clustering/` |
@@ -43,10 +44,15 @@ notebooks/
   spektrales_clustering.ipynb  spektrales Clustering auf 50 PCs (q = 15, k = 29), gemischte Cluster, Ko-Clustering, Rechenaufwand, Robustheit
   hierarchisches_clustering.ipynb  Ward auf 50 PCs (k = 13 und 29), Dendrogramm, Vergleich mit dem spektralen Clustering
 praesentation/
-  zwischenpraesentation.tex    Beamer-Folien (LuaLaTeX, Fira Sans), deutsch
-  zwischenpraesentation.pdf    kompilierte Folien (trotz *.pdf in .gitignore absichtlich eingecheckt)
-  abbildungen.py               erzeugt praesentation/abbildungen/*.pdf (nicht eingecheckt) aus den Daten
-  umap_abbildungen/*.png       eingecheckte PNGs aus dem UMAP-Teil
+  zwischenpraesentation/
+    zwischenpraesentation.tex  Beamer-Folien (LuaLaTeX, Fira Sans), deutsch
+    zwischenpraesentation.pdf  kompilierte Folien (trotz *.pdf in .gitignore absichtlich eingecheckt)
+    abbildungen.py             erzeugt zwischenpraesentation/abbildungen/*.pdf (nicht eingecheckt) aus den Daten
+    umap_abbildungen/*.png     eingecheckte PNGs aus dem UMAP-Teil
+  abschlusspraesentation/
+    abschlusspraesentation.tex Kopie der Vorlage: 1. Rückblick (Forschungsfrage, PCA, UMAP), 2. spektrales Clustering (Vorgehen);
+                               holt Abbildungen über \graphicspath aus ../zwischenpraesentation/
+    abschlusspraesentation.pdf kompilierte Folien (wie bei der Zwischenpräsentation absichtlich eingecheckt)
 requirements.txt               gepinnte Abhängigkeiten (numpy 2.5, pandas 3.0, scikit-learn 1.9, scipy 1.18, umap-learn 0.6, …)
 data/                          NICHT im Repository (.gitignore), wird von den Notebooks befüllt
 ```
@@ -54,7 +60,7 @@ data/                          NICHT im Repository (.gitignore), wird von den No
 ## Datenfluss
 
 Die Notebooks bauen streng aufeinander auf und tauschen Dateien über `data/pancanatlas/` aus (Pfade relativ zum Projektordner). Die Notebooks liegen in `notebooks/` und finden `data/` selbst, egal ob sie aus `notebooks/` (Jupyter) oder aus dem Projektordner gestartet werden;
-`praesentation/abbildungen.py` immer **aus dem Projektordner** starten.
+`praesentation/zwischenpraesentation/abbildungen.py` immer **aus dem Projektordner** starten.
 
 1. `notebooks/aufbereitung.ipynb` → `geneExp_samples_x_genes.npy` (Rohmatrix als float32-Cache), `aufbereitet_matrix.npy` ($9.720 \times 9.089$, $\log_2(x+1)$, zentriert, float32),
    `aufbereitet_proben.csv`, `aufbereitet_gene.csv`, `aufbereitet_parameter.json`
@@ -121,8 +127,10 @@ Umgesetzt sind Aufbereitung, PCA, UMAP, spektrales Clustering und hierarchisches
 - Plots: matplotlib, feste Farbe pro Tumortyp (`palette`/`color` wie in PCA- und UMAP-Notebook), verwandte Tumortypen nebeneinander (Reihenfolge von `NAME`).
 
 **Präsentation:**
-- Folien in `praesentation/zwischenpraesentation.tex`, kompilieren im Ordner `praesentation/` mit `latexmk -lualatex zwischenpraesentation.tex` (braucht Fira Sans). Abbildungen aus dem Projektordner mit `.venv/bin/python praesentation/abbildungen.py`; das Skript braucht alle Dateien aus `data/pancanatlas/`.
-- Eigene Makros/Farben nutzen (`kasten`, `beispiel`, `\bild`, `\kennzahl`, `\gen`, Farben `titelbalken`, `petrol`, `blau`, `orange`). Für eine Abschlusspräsentation die Datei kopieren statt die Zwischenpräsentation zu überschreiben.
+- Jede Präsentation hat einen eigenen Ordner unter `praesentation/`; kompilieren jeweils in ihrem Ordner mit `latexmk -lualatex <name>.tex` (braucht Fira Sans).
+  Abbildungen aus dem Projektordner mit `.venv/bin/python praesentation/zwischenpraesentation/abbildungen.py`; das Skript braucht alle Dateien aus `data/pancanatlas/`.
+  Die Abschlusspräsentation verwendet für den Rückblick dieselben Abbildungen.
+- Eigene Makros/Farben nutzen (`kasten`, `beispiel`, `\bild`, `\kennzahl`, `\gen`, Farben `titelbalken`, `petrol`, `blau`, `orange`). Neue Folien in `abschlusspraesentation.tex` ergänzen; die Zwischenpräsentation nicht mehr ändern.
 
 **Git:**
 - Commit-Nachrichten kurz, deutsch, klein geschrieben, beschreibend (z. B. „varianzfolie vor die pca-visualisierungen schieben“).
