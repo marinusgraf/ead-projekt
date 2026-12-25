@@ -825,4 +825,532 @@
   \end{kasten}
 \end{frame}
 
+% ==================================================================
+\abschnittsfolie{4.\enspace Hierarchisches\\Clustering}
+
+% ------------------------------------------------------------------
+\begin{frame}{Warum ein zweites Clustering-Verfahren?}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{kasten}[colback=white, colframe=linie]
+        \kastentitel{Was das spektrale Clustering offenlässt}
+        \small
+        \begin{itemize}\setlength{\itemsep}{0.08cm}
+          \item Hängen die Ähnlichkeiten am \textbf{Verfahren} (Graph, k-Means)?
+          \item Eine Einteilung je $k$: \textbf{wie} die Gruppen zueinander stehen, sagt es nicht.
+          \item k-Means beginnt zufällig.
+        \end{itemize}
+      \end{kasten}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{kasten}
+        \kastentitel{Was das zweite Verfahren leisten soll}
+        \small
+        \begin{itemize}\setlength{\itemsep}{0.08cm}
+          \item \textbf{anderes Prinzip}, dieselbe Eingabe: Was beide finden, ist belastbar
+          \item eine \textbf{Rangfolge}: Welche Tumortypen wachsen zuerst zusammen?
+          \item ohne Zufall
+        \end{itemize}
+      \end{kasten}
+    \end{column}
+  \end{columns}
+  \vspace{0.15cm}
+  \begin{kasten}
+    \small Ähnlichkeit hat \textbf{Stufen}: Dick- und Mastdarm ähneln sich stärker als Darm und Magen, beide stärker als Darm und Gehirn.
+    Ein \textbf{Baum} bildet genau diese Stufen ab.
+  \end{kasten}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Abgrenzung: Welche Arten von Clustering gibt es?}
+  \centering\footnotesize\renewcommand{\arraystretch}{1.0}
+  \begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+    \toprule
+    Art & Idee & für unsere Frage \\
+    \midrule
+    zentrenbasiert (k-Means) & Cluster durch Mittelpunkte beschrieben; eine Einteilung für festes $k$ & steckt schon in Schritt 4 des spektralen Clusterings \\
+    dichtebasiert (DBSCAN) & Cluster sind Bereiche mit vielen nahen Nachbarn, dazu Rauschpunkte & ein fester Radius $\varepsilon$ passt nicht für dichte und dünne Tumortypen zugleich \\
+    graphbasiert (spektral) & wenig Kantengewicht zwischen Clustern & schon angewandt (Kapitel 2 und 3) \\
+    \textbf{hierarchisch} & \textbf{Cluster verschmelzen schrittweise zu einem Baum; alle $k$ auf einmal} & \textbf{zeigt, in welcher Reihenfolge Tumortypen zusammenwachsen} \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.05cm}
+  \begin{entscheidung}
+    \small \textbf{Hierarchisches Clustering:} \textbf{alle} paarweisen Abstände statt eines Nachbarschaftsgraphen, ein Baum statt einer Einteilung, ohne Zufall.
+  \end{entscheidung}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Das Vorgehen: von unten nach oben}
+  \vfill
+  \centering
+  \begin{tikzpicture}[node distance=0.38cm, >={Stealth[length=2mm]}]
+    \node[schritt, fill=white, draw=linie] (daten) {Abstände\\$d(x_i, x_j)$};
+    \node[schritt, right=of daten] (start) {\textbf{1.}~jeder Punkt ein Cluster};
+    \node[schritt, right=of start] (merge) {\textbf{2.}~nächstes Paar verschmelzen};
+    \node[schritt, right=of merge] (update) {\textbf{3.}~Abstände aktualisieren};
+    \node[schritt, right=of update] (baum) {\textbf{4.}~Dendro\-gramm schneiden};
+    \node[schritt, right=of baum, fill=petrolhell, draw=petrol, text width=1.2cm] (cluster) {\textbf{Cluster}};
+    \foreach \a/\b in {daten/start, start/merge, merge/update, update/baum, baum/cluster} \draw[->, titelbalken, line width=0.8pt] (\a) -- (\b);
+    \draw[->, orange, line width=0.8pt] (update.north) to[out=135, in=45] node[above, font=\scriptsize, text=orange] {$n - 1$ Verschmelzungen} (merge.north);
+    \node[below=0.25cm of merge, text width=1.8cm, align=center, font=\scriptsize, text=grau] {Höhe = Abstand der beiden Cluster};
+    \node[below=0.25cm of update, text width=1.8cm, align=center, font=\scriptsize, text=grau] {Regel dafür: die \textbf{Linkage}};
+    \node[below=0.25cm of baum, text width=1.8cm, align=center, font=\scriptsize, text=grau] {Schnitt in Höhe $h$ ergibt $k$ Cluster};
+  \end{tikzpicture}
+  \vfill
+  \begin{kasten}
+    \small \textbf{Agglomerativ} (zusammenfügend). Der umgekehrte, \textbf{divisive} Weg (eine Gruppe schrittweise teilen) ist selten: Für jede Teilung gibt es sehr viele Möglichkeiten.
+  \end{kasten}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Beispiel: fünf Punkte auf einer Linie}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.55cm,y=0.62cm]
+        \draw[linie, ->] (-0.6,0) -- (8.8,0);
+        \foreach \x in {0,1,3,7,8} {\fill[blau] (\x,0) circle (3pt); \node[below=3pt, font=\scriptsize] at (\x,0) {\x};}
+        \draw[linie, ->] (-0.6,0) -- (-0.6,4.8) node[above, font=\scriptsize, text=grau] {Höhe};
+        \foreach \y in {1,2,3,4} \node[left, font=\tiny, text=grau] at (-0.6,\y) {\y};
+        % Dendrogramm (Single Linkage)
+        \draw[titelbalken, line width=1pt] (0,0.15) |- (1,1) -- (1,0.15);
+        \draw[titelbalken, line width=1pt] (7,0.15) |- (8,1) -- (8,0.15);
+        \draw[titelbalken, line width=1pt] (0.5,1) |- (3,2) -- (3,0.15);
+        \draw[titelbalken, line width=1pt] (1.75,2) |- (7.5,4) -- (7.5,1);
+        \draw[orange, dashed, line width=0.8pt] (-0.6,3) -- (8.8,3);
+        \node[above, font=\scriptsize, text=orange] at (4.6,3) {Schnitt: 2 Cluster};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \footnotesize
+      \begin{tabular}{@{}c l c@{}}
+        \toprule
+        Schritt & verschmolzen & Höhe \\
+        \midrule
+        1 & $\lbrace 0 \rbrace$ und $\lbrace 1 \rbrace$ & 1 \\
+        2 & $\lbrace 7 \rbrace$ und $\lbrace 8 \rbrace$ & 1 \\
+        3 & $\lbrace 0, 1 \rbrace$ und $\lbrace 3 \rbrace$ & 2 \\
+        4 & $\lbrace 0, 1, 3 \rbrace$ und $\lbrace 7, 8 \rbrace$ & 4 \\
+        \bottomrule
+      \end{tabular}
+      \par\medskip
+      \small
+      \begin{itemize}\setlength{\itemsep}{0.1cm}
+        \item Single Linkage: Abstand des \textbf{nächsten} Paares.
+        \item Der große \textbf{Sprung} der Höhe von 2 auf 4 zeigt: zwei Gruppen.
+        \item Jeder Schnitt ergibt eine Einteilung; ein Lauf liefert sie für \textbf{alle} $k$.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Wie weit sind zwei Cluster voneinander entfernt?}
+  \centering\footnotesize
+  \begin{tabularx}{\textwidth}{@{}l l Y@{}}
+    \toprule
+    Linkage & Abstand $D(A, B)$ & Wirkung \\
+    \midrule
+    Single & $\min_{a \in A,\, b \in B} d(a, b)$ & ein nahes Paar genügt; findet lange Formen, neigt aber zu \textbf{Ketten} über wenige Brückenpunkte \\
+    Complete & $\max_{a \in A,\, b \in B} d(a, b)$ & alle Paare müssen nah sein; kompakte Cluster mit kleinem Durchmesser \\
+    Average & $\frac{1}{|A|\,|B|} \sum_{a \in A} \sum_{b \in B} d(a, b)$ & mittlerer Abstand aller Paare; liegt zwischen Single und Complete \\
+    Ward & $\frac{|A|\,|B|}{|A| + |B|} \lVert \mu_A - \mu_B \rVert^2$ & Zuwachs der Fehlerquadratsumme; kompakte Cluster \textbf{ähnlicher Größe} \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.25cm}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{kasten}
+        \small Die Linkage bestimmt das Ergebnis \textbf{stark}: dieselben Abstände, vier verschiedene Bäume.
+      \end{kasten}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{entscheidung}
+        \small Alle vier auf unseren Daten vergleichen, \textbf{ohne die Tumortypen} (Kapitel 5).
+      \end{entscheidung}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Ward: das Ziel von k-Means, Schritt für Schritt}
+  \begin{columns}[t]
+    \begin{column}{0.5\textwidth}
+      \kastentitel{Fehlerquadratsumme}
+      \small
+      Wie weit liegen die Punkte von ihren Cluster-Mittelpunkten entfernt?
+      \[ \mathrm{SSE} = \sum_{\text{Cluster } C} \; \sum_{x \in C} \lVert x - \mu_C \rVert^2 \]
+      Am Anfang ist sie 0, jede Verschmelzung erhöht sie um
+      \[ \Delta(A, B) = \frac{|A|\,|B|}{|A| + |B|} \lVert \mu_A - \mu_B \rVert^2 . \]
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \small
+      \begin{itemize}\setlength{\itemsep}{0.12cm}
+        \item Ward verschmilzt das Paar mit dem \textbf{kleinsten Zuwachs}: dasselbe Ziel wie k-Means, aber schrittweise.
+        \item Der Faktor $\frac{|A|\,|B|}{|A| + |B|}$ macht das Verschmelzen zweier \textbf{großer} Gruppen teuer, das Anhängen \textbf{kleiner} billig: Cluster werden ähnlich groß.
+        \item Braucht \textbf{euklidische} Abstände; nur dort passen Mittelpunkte und Fehlerquadratsumme zusammen.
+      \end{itemize}
+      \begin{kasten}
+        \small Die 50 Hauptkomponenten mit euklidischem Abstand erfüllen das.
+      \end{kasten}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Wie viele Cluster?}
+  \begin{columns}[c]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.5cm,y=0.5cm]
+        \draw[linie, ->] (-0.5,0) -- (-0.5,6.3) node[above, font=\scriptsize, text=grau] {Höhe};
+        \foreach \x in {0,...,7} \fill[blau] (\x,0) circle (2.4pt);
+        \draw[titelbalken, line width=0.9pt] (0,0.1) |- (1,0.6) -- (1,0.1);
+        \draw[titelbalken, line width=0.9pt] (2,0.1) |- (3,0.8) -- (3,0.1);
+        \draw[titelbalken, line width=0.9pt] (4,0.1) |- (5,0.5) -- (5,0.1);
+        \draw[titelbalken, line width=0.9pt] (6,0.1) |- (7,0.7) -- (7,0.1);
+        \draw[titelbalken, line width=0.9pt] (0.5,0.6) |- (2.5,1.3) -- (2.5,0.8);
+        \draw[titelbalken, line width=0.9pt] (4.5,0.5) |- (6.5,1.5) -- (6.5,0.7);
+        \draw[titelbalken, line width=0.9pt] (1.5,1.3) |- (5.5,5.2) -- (5.5,1.5);
+        \draw[orange, line width=0.8pt, <->] (7.6,1.6) -- node[right, font=\scriptsize, text=orange] {Sprung} (7.6,5.1);
+        \draw[grau, dashed] (-0.5,3.2) -- (7.4,3.2);
+        \node[font=\scriptsize, text=grau] at (3.5,-0.7) {schematisch: zwei Gruppen};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \small
+      \begin{itemize}\setlength{\itemsep}{0.15cm}
+        \item \textbf{Höhensprung:} Ist die Verschmelzung von $k$ auf $k - 1$ Cluster deutlich höher als die vorige, wurden zwei klar getrennte Gruppen vereinigt. Gegenstück zur Eigenlücke.
+        \item \textbf{Stabilität:} wie beim spektralen Clustering, zweimal 80\,\% der Punkte, beide Bäume bei $k$ schneiden, bereinigten Rand-Index vergleichen.
+        \item \textbf{Kophenetische Korrelation:} Wie gut gibt der Baum die ursprünglichen Abstände wieder? Hilft beim Vergleich der Linkages.
+      \end{itemize}
+      \begin{kasten}
+        \small Linkage und $k$ wählen wir \textbf{ohne die Tumortypen}.
+      \end{kasten}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Effizient rechnen}
+  \centering\small
+  \begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+    \toprule
+    Schritt & naiv & effizient \\
+    \midrule
+    Abstände aktualisieren & aus allen Punkten neu berechnen & aus den alten Abständen fortschreiben (\textbf{Formel von Lance und Williams}) \\
+    nächstes Paar suchen & je Schritt alle Paare: zusammen $O(n^3)$ & \textbf{Nächste-Nachbarn-Kette}: zusammen $O(n^2)$ \\
+    Speicher & volle Matrix, $n^2$ Einträge & nur die Hälfte, $n(n-1)/2$; bleibt \textbf{quadratisch} \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.35cm}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{kasten}
+        \kastentitel{Stärken}
+        \small Ein Lauf liefert die Einteilungen für \textbf{alle} $k$; von $k$ zu $k + 1$ zerfällt genau ein Cluster. Kein Zufall.
+      \end{kasten}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{kasten}[colback=white, colframe=linie]
+        \kastentitel{Schwächen}
+        \small Eine Verschmelzung wird \textbf{nie zurückgenommen}. Der Speicher für alle Paare wächst mit $n^2$.
+      \end{kasten}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Das Verfahren auf einen Blick}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \begin{kasten}
+        \kastentitel{Agglomeratives hierarchisches Clustering}
+        \small
+        \begin{enumerate}\setlength{\itemsep}{0.1cm}
+          \item Abstände aller Paare berechnen
+          \item Jeder Punkt ist ein Cluster
+          \item Das Paar mit kleinstem $D(A, B)$ verschmelzen, Höhe notieren, Abstände fortschreiben; $n - 1$-mal
+          \item Dendrogramm auf der Höhe für $k$ Cluster schneiden
+        \end{enumerate}
+      \end{kasten}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \small
+      \kastentitel{Drei Entscheidungen}
+      \begin{itemize}\setlength{\itemsep}{0.12cm}
+        \item \textbf{Eingabe} und Abstandsmaß
+        \item \textbf{Linkage}: Abstand zweier Cluster
+        \item \textbf{$k$}: Höhe des Schnitts, aus Höhensprung und Stabilität
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+% ==================================================================
+\abschnittsfolie{5.\enspace Hierarchisches\\Clustering\\auf unseren Daten}
+
+% ------------------------------------------------------------------
+\begin{frame}{Unsere Eingabe: alle Paare}
+  \centering
+  \kennzahl{47,2 Millionen}{Paare aus 9.720 Proben}\hfill
+  \kennzahl{378}{Megabyte für die Abstände\\(nur obere Hälfte)}\hfill
+  \kennzahl{0,8}{Sekunden für alle Abstände}
+  \vspace{0.5cm}
+  \begin{entscheidung}
+    \small \textbf{Dieselbe Eingabe wie beim spektralen Clustering:} die ersten 50 Hauptkomponenten, euklidischer Abstand.
+    Unterschiede zwischen den Ergebnissen liegen dann am \textbf{Verfahren}, nicht an der Eingabe. Euklidische Abstände braucht außerdem Ward.
+  \end{entscheidung}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Welche Linkage?}
+  \bild[0.8\textwidth]{hier_linkage.pdf}
+  \vspace{0.05cm}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.45\textwidth}
+      \centering\footnotesize
+      \begin{tabular}{@{}l>{\centering}p{2cm}>{\centering\arraybackslash}p{1.9cm}@{}}
+        \toprule
+        Linkage & kophenetische Korrelation & ARI zur spektralen Lösung \\
+        \midrule
+        \textbf{Ward} & 0,70 & \textbf{0,73} \\
+        Average & \textbf{0,83} & 0,50 \\
+        Complete & 0,59 & 0,45 \\
+        Single & 0,68 & 0,01 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \begin{entscheidung}
+        \small \textbf{Ward:} als einzige Linkage keine Kleinstcluster aus Ausreißern (Single bildet eine Kette, Average spaltet einzelne Proben ab).
+        Preis: Ward bevorzugt ähnlich große Cluster.
+      \end{entscheidung}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Wie viele Cluster?}
+  \bild[0.8\textwidth]{hier_hoehe_stabil.pdf}
+  \vspace{0.1cm}
+  \begin{entscheidung}
+    \small \textbf{$k = 13$} nach den eigenen Kriterien: deutlicher Höhensprung (Faktor 1,14) und am stabilsten (mittlerer ARI 0,857); die Sprünge bei $k = 2$ und 3 sind zu grob.
+    Dazu \textbf{$k = 29$} für den direkten Vergleich mit dem spektralen Clustering. Ward ist dort deutlich weniger stabil (0,806 gegen 0,965).
+  \end{entscheidung}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Das Dendrogramm}
+  \bild[0.83\textwidth]{hier_dendrogramm.pdf}
+  \quelle{Oberste 28 Verschmelzungen; jedes Blatt ist eines der 29 Cluster mit seinen größten Tumortypen, Probenzahl und Nummer. Farben: die 13 Cluster.}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Was der Baum zeigt}
+  \begin{columns}[t]
+    \begin{column}{0.5\textwidth}
+      \kastentitel{Grobstruktur}
+      \small
+      \begin{enumerate}\setlength{\itemsep}{0.08cm}
+        \item \textbf{Nervengewebe} (Hirntumoren, Phäochromozytom) gegen alles andere, wie auf Hauptkomponente 1.
+        \item \textbf{Karzinome} gegen Leber, Leukämie, Nieren, Schilddrüse und die kleinen, nicht-epithelialen Tumortypen.
+        \item Innerhalb der Karzinome: Plattenepithel; Darm; oberer Verdauungstrakt mit Lungen-Adenokarzinom; gynäkologische Tumoren mit Harnblase; Brust mit Prostata.
+      \end{enumerate}
+      {\color{grau}\footnotesize Brust und Prostata: beide hormonabhängig (Vermutung, nicht geprüft).}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \kastentitel{Schnitt bei 13 Clustern}
+      \small
+      \begin{itemize}\setlength{\itemsep}{0.08cm}
+        \item Hirntumoren; klarzellige und papilläre Niere; Darm mit einem Teil des Magens
+        \item alle Plattenepithelkarzinome (1.302 Proben)
+        \item zwei \textbf{Sammelcluster}: gynäkologische Tumoren, Harnblase und ein Teil des Brustkrebses (1.654); fast alle kleinen, nicht-epithelialen Tumortypen (965)
+      \end{itemize}
+      \begin{kasten}
+        \small Das zweite Sammelcluster folgt eher aus der Größenvorliebe von Ward als aus Ähnlichkeit.
+      \end{kasten}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Wie verteilen sich die Tumortypen auf 29 Cluster?}
+  \begin{columns}[c]
+    \begin{column}{0.72\textwidth}
+      \bild[\linewidth]{hier_heatmap.pdf}
+    \end{column}
+    \begin{column}{0.26\textwidth}
+      \small
+      Gleiche Darstellung wie beim spektralen Clustering: Anteil der Proben jedes Tumortyps im Cluster (in \%).
+      \par\medskip
+      \textbf{11 gemischte Cluster} statt 6: Ward teilt große Gruppen auf und hängt kleine an.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{29 Cluster: Gemeinsamkeiten und Unterschiede}
+  \begin{columns}[t]
+    \begin{column}{0.45\textwidth}
+      \begin{kasten}
+        \kastentitel{Wie beim spektralen Clustering}
+        \small
+        \begin{itemize}\setlength{\itemsep}{0.06cm}
+          \item Dick- und Mastdarm mit Teilen von Magen und Speiseröhre
+          \item Magen, Bauchspeicheldrüse, Teil der Speiseröhre
+          \item Glioblastom mit Teil der niedriggradigen Gliome
+          \item Endometrium mit einem Teil des Gebärmutterhalses
+        \end{itemize}
+      \end{kasten}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \begin{kasten}[colback=white, colframe=linie]
+        \kastentitel{Anders als beim spektralen Clustering}
+        \small
+        \begin{itemize}\setlength{\itemsep}{0.02cm}
+          \item Plattenepithelkarzinome in \textbf{drei} Clustern
+          \item Gallengang bei Magen und Bauchspeicheldrüse (32 von 36)
+          \item Melanome von Haut und Auge gemeinsam
+          \item Eierstock mit einem Teil des Endometriums
+          \item Brustkrebs (östrogenrezeptor-negativ) mit Harnblase
+          \item ein uneinheitliches Restcluster
+        \end{itemize}
+      \end{kasten}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Geteilte Tumortypen: wieder Untertypen}
+  \begin{columns}[t]
+    \begin{column}{0.54\textwidth}
+      \kastentitel{Teilung folgt bekannten Untertypen}
+      \small
+      \begin{itemize}\setlength{\itemsep}{0.08cm}
+        \item \textbf{Brustkrebs} nach dem Östrogenrezeptor (bereinigter Rand-Index 0,65).
+        \item \textbf{Speiseröhre} (0,53) und \textbf{Gebärmutterhals} (0,30) nach der Histologie.
+        \item \textbf{Endometrium} (0,48): 64 der 109 \textbf{serösen} Karzinome liegen beim Eierstock, 365 der 398 endometrioiden im eigenen Cluster. Neu gegenüber dem spektralen Clustering.
+        \item \textbf{Hoden}: alle 63 Seminome im eigenen Cluster.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \kastentitel{Geprüft}
+      \small
+      \begin{itemize}\setlength{\itemsep}{0.08cm}
+        \item Kein Batch-Effekt: Zentrum, Platte und Sequenziergerät erklären keine Teilung (höchstens 0,08).
+        \item Unerklärt bleiben Kopf-Hals, Harnblase, Magen und niedriggradiges Gliom; bei Kopf-Hals vermutlich die Größenvorliebe von Ward.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Brustkrebs und Harnblase: ein Cluster, aber keine Nachbarn}
+  \centering
+  \kennzahl{98\,\%}{der Nachbarn des Brustkrebses\\im Cluster sind Brustkrebs}\hfill
+  \kennzahl{82\,\%}{der Nachbarn der Harnblase\\im Cluster sind Harnblase}\hfill
+  \kennzahl{$-0{,}31$ statt 5,87}{mittlere Expression von \gen{ESR1}\\(übriger Brustkrebs)}
+  \vspace{0.45cm}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \small
+      \begin{itemize}\setlength{\itemsep}{0.1cm}
+        \item Cluster 25: 175 Proben östrogenrezeptor-negativer Brustkrebs, 104 Harnblase.
+        \item Als Nachbarn mischen sich die beiden \textbf{nicht}.
+        \item Ward vergleicht \textbf{Mittelpunkte}, keine Nachbarschaften: Zwei getrennte Gruppen mit nahen Mittelpunkten verschmelzen.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{kasten}
+        \small Als Ähnlichkeit der Tumortypen nur vorsichtig deuten. Vermutung, nicht geprüft: gemeinsames Programm basaler Epithelzellen.
+      \end{kasten}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Vergleich mit dem spektralen Clustering}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \bild[\linewidth]{hier_vergleich.pdf}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \small
+      \begin{tabular}{@{}r l@{}}
+        {\large\bfseries\color{blau}0,73} & bereinigter Rand-Index \\[-1pt] & bei $k = 29$ \\[3pt]
+        {\large\bfseries\color{blau}90,6\,\%} & der Proben in Clustern, die \\[-1pt] & überwiegend einem \\[-1pt] & spektralen entsprechen \\[3pt]
+        {\large\bfseries\color{blau}0,51} & Korrelation des \\[-1pt] & Ko-Clusterings (528 Paare)
+      \end{tabular}
+      \par\medskip
+      Jeder Punkt: ein Paar von Tumortypen, Ko-Clustering gemittelt über $k = 5$ bis 45.
+      Bei 29 Clustern weitgehend gleich, über alle $k$ nur mäßig.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Robust oder vom Verfahren abhängig?}
+  \centering\footnotesize
+  \begin{tabularx}{\textwidth}{@{}Y Y Y@{}}
+    \toprule
+    {\color{blau}\textbf{bei beiden eng verbunden}} & {\color{orange}\textbf{nur bei Ward}} & {\color{petrol}\textbf{nur beim spektralen Clustering}} \\
+    \midrule
+    Dick- und Mastdarm (90 und 89\,\%) & Melanome von Haut und Auge (65 gegen 37\,\%) & Plattenepithelkarzinome untereinander (70 gegen 42\,\%) \\
+    Magen und Bauchspeicheldrüse (50 und 58\,\%) & Gallengang mit Bauchspeicheldrüse (61 gegen 18\,\%) & Leber und Gallengang (54 gegen 8\,\%) \\
+    Hirntumoren; Eierstock und Endometrium & Thymom mit Lymphom & Bauchspeicheldrüse mit Darm \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.25cm}
+  \begin{kasten}
+    \small \textbf{Gegenprobe mit Average Linkage:} hält wie das spektrale Clustering die Plattenepithelkarzinome zusammen (87 und 76\,\%), die Melanome nicht (1\,\%):
+    beides Eigenheiten von Ward. Leber und Gallengang trennen dagegen alle Linkages (6 bis 9\,\%).
+  \end{kasten}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Rechenaufwand}
+  \centering
+  \kennzahl{378 statt 1,7}{Megabyte: alle Abstände\\statt dünn besetztem Graphen}\hfill
+  \kennzahl{40 statt 0,04}{Gigabyte bei 100.000 Proben}\hfill
+  \kennzahl{0,9}{Sekunden für den Ward-Baum,\\alle $k$ auf einmal}
+  \vspace{0.6cm}
+  \begin{kasten}
+    \small Bei unseren 9.720 Proben ist hierarchisches Clustering schnell. Der Speicher wächst aber mit $n^2$: Bei einer Million Proben wären es 4.000 Gigabyte gegen 0,36 für den Graphen.
+    Dafür liefert ein Baum alle $k$, das spektrale Clustering braucht je $k$ einen k-Means-Lauf.
+  \end{kasten}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Zwischenfazit hierarchisches Clustering}
+  \begin{columns}[t]
+    \begin{column}{0.5\textwidth}
+      \begin{kasten}
+        \kastentitel{Ähnliche Tumortypen}
+        \small
+        \begin{itemize}
+          \item \textbf{bestätigt:} Dick- und Mastdarm; Magen und Bauchspeicheldrüse; Hirntumoren; Eierstock und Endometrium
+          \item Plattenepithelkarzinome eng verwandt, von Ward aber geteilt
+          \item \textbf{offen:} Gehört der Gallengang zur Leber oder zu Magen und Bauchspeicheldrüse?
+          \item \textbf{neu:} seröse Karzinome von Endometrium und Eierstock
+        \end{itemize}
+      \end{kasten}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{kasten}
+        \kastentitel{Zum Verfahren}
+        \small
+        \begin{itemize}
+          \item Baum zeigt die Stufen der Ähnlichkeit, ohne Zufall
+          \item weniger stabil als spektral, hängt stark von der Linkage ab
+          \item Größenvorliebe: teilt große, sammelt kleine Tumortypen
+          \item quadratischer Speicher
+        \end{itemize}
+      \end{kasten}
+    \end{column}
+  \end{columns}
+\end{frame}
+
 \end{document}

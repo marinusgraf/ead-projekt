@@ -1,9 +1,10 @@
-"""Abbildungen für die Abschlusspräsentation (Kapitel spektrales Clustering).
+"""Abbildungen für die Abschlusspräsentation (Kapitel spektrales und hierarchisches Clustering).
 
 Aufruf aus dem Projektordner:  .venv/bin/python praesentation/abschlusspraesentation/abbildungen.py
 Voraussetzung: notebooks/aufbereitung.ipynb, notebooks/pca.ipynb, notebooks/umap.ipynb und notebooks/spektrales_clustering.ipynb wurden ausgeführt
 (aufbereitete Metadaten, Hauptkomponenten, UMAP-Einbettung, Ergebnisse des spektralen Clusterings in data/pancanatlas/).
-Die Rechnungen folgen notebooks/spektrales_clustering.ipynb; Stabilität und Ko-Clustering werden hier aus der gespeicherten Einbettung neu berechnet.
+Die Rechnungen folgen notebooks/spektrales_clustering.ipynb und notebooks/hierarchisches_clustering.ipynb;
+Stabilität, Ko-Clustering und die Ward-Bäume werden hier neu berechnet (zusammen etwa eineinhalb Minuten).
 """
 import time
 import warnings
@@ -16,6 +17,8 @@ from matplotlib import font_manager
 from matplotlib.path import Path as MplPath
 from matplotlib.patches import PathPatch
 from scipy import sparse
+from scipy.cluster.hierarchy import linkage, fcluster, cophenet, dendrogram, set_link_color_palette
+from scipy.spatial.distance import pdist
 from scipy.sparse import csgraph, diags
 from scipy.sparse.linalg import eigsh
 from sklearn.cluster import KMeans
@@ -362,4 +365,179 @@ ax.set_ylabel("Proben", fontsize=7)
 ax.set_ylim(0, tab.sum(axis=1).max() * 1.22)
 ax.yaxis.set_major_formatter(lambda v, _: de(v))
 speichern(fig, "spektral_balken.pdf")
+
+# ================================================================ Hierarchisches Clustering (wie notebooks/hierarchisches_clustering.ipynb)
+print("8 Hierarchisches Clustering: Linkage-Vergleich")
+Z50d = Z50.astype(np.float64)
+abstaende = pdist(Z50d)
+spektral = cluster
+baeume, kennwerte = {}, {}
+for art in ["ward", "average", "complete", "single"]:
+    baeume[art] = linkage(abstaende, art)
+    c29 = fcluster(baeume[art], K, "maxclust")
+    kennwerte[art] = dict(koph=cophenet(baeume[art], abstaende)[0], groessen=np.sort(np.bincount(c29)[1:])[::-1],
+                          ari=adjusted_rand_score(spektral, c29))
+    print(f"  {art}: kophenetisch {kennwerte[art]['koph']:.3f}, größtes {kennwerte[art]['groessen'][0]}, "
+          f"kleinstes {kennwerte[art]['groessen'][-1]}, ARI zu spektral {kennwerte[art]['ari']:.3f}")
+TITEL_LINK = {"ward": "Ward", "average": "Average", "complete": "Complete", "single": "Single"}
+fig, achsen = plt.subplots(1, 4, figsize=(5.9, 1.75), sharey=True)
+for ax, art in zip(achsen, kennwerte):
+    g = kennwerte[art]["groessen"]
+    ax.bar(np.arange(1, len(g) + 1), g, color=ORANGE if art == "ward" else BLAU, width=0.8)
+    ax.set_title(TITEL_LINK[art], loc="left")
+    ax.text(0.98, 0.97, f"kleinstes: {de(g[-1])}\nunter 10 Proben: {(g < 10).sum()}", transform=ax.transAxes,
+            ha="right", va="top", fontsize=6, color=TEXT)
+    ax.set_xticks([1, 29])
+    ax.set_xlabel("Cluster, nach Größe", fontsize=6.5)
+    ax.yaxis.set_major_formatter(lambda v, _: de(v))
+achsen[0].set_ylabel("Proben", fontsize=7)
+fig.tight_layout(w_pad=0.6)
+speichern(fig, "hier_linkage.pdf")
+
+print("9 Höhensprung und Stabilität (Ward)")
+baum = baeume["ward"]
+hoehe = baum[:, 2]
+sprung = pd.Series({k: hoehe[n - k] / hoehe[n - k - 1] for k in range(2, 61)})
+rng = np.random.default_rng(SEED)
+stabil_h = {k: [] for k in K_RASTER}
+t0 = time.perf_counter()
+for _ in range(10):
+    a = np.sort(rng.choice(n, int(0.8 * n), replace=False))
+    b = np.sort(rng.choice(n, int(0.8 * n), replace=False))
+    g = np.intersect1d(a, b)
+    ia, ib = np.searchsorted(a, g), np.searchsorted(b, g)
+    ba, bb = linkage(Z50d[a], "ward"), linkage(Z50d[b], "ward")
+    for k in K_RASTER:
+        stabil_h[k].append(adjusted_rand_score(fcluster(ba, k, "maxclust")[ia], fcluster(bb, k, "maxclust")[ib]))
+stab_h = pd.Series({k: np.mean(v) for k, v in stabil_h.items()})
+print(f"  Stabilität in {time.perf_counter() - t0:.0f} Sekunden; k = 13: {stab_h[13]:.3f}, k = 29: {stab_h[29]:.3f}; "
+      f"größte Sprünge: {sprung.sort_values().tail(4).round(3).to_dict()}")
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(5.9, 2.05))
+a1.bar(sprung.index, sprung.to_numpy() - 1, bottom=1, width=0.75,
+       color=[ORANGE if k in (13, K) else BLAU for k in sprung.index])
+a1.set_ylim(0.98, None)
+a1.set_title("Höhensprung beim Schritt von k auf k − 1", loc="left")
+a1.set_xlabel("k")
+a1.yaxis.set_major_formatter(lambda v, _: de(v, 2))
+for k in (13, K):
+    a1.annotate(f"k = {k}", (k, sprung[k]), xytext=(0, 9 if k == K else 2), textcoords="offset points", ha="center",
+                fontsize=7, color=ORANGE, fontweight="semibold")
+a2.plot(stab.index, stab.to_numpy(), color=GRID, lw=1.4)
+a2.text(45, stab[45] + 0.012, "spektral", ha="right", fontsize=6.5, color=MUTED)
+a2.plot(stab_h.index, stab_h.to_numpy(), color=BLAU, lw=1.6, marker="o", ms=2.5)
+a2.text(45, stab_h[45] - 0.035, "Ward", ha="right", fontsize=6.5, color=BLAU)
+for k in (13, K):
+    a2.plot(k, stab_h[k], "o", color=ORANGE, ms=5)
+a2.set_title("Stabilität über Teilstichproben (mittlerer ARI)", loc="left")
+a2.set_xlabel("Zahl der Cluster k")
+a2.set_ylim(0.6, 1.0)
+a2.yaxis.set_major_formatter(lambda v, _: de(v, 2))
+fig.tight_layout(w_pad=2)
+speichern(fig, "hier_hoehe_stabil.pdf")
+
+
+def ordnen(c):
+    """Cluster nach dem häufigsten Tumortyp (Reihenfolge TYPES) und Größe neu nummerieren, wie im Notebook."""
+    tab = pd.crosstab(c, study)
+    haupt = tab.idxmax(axis=1).map(TYPES.index)
+    reihe = sorted(tab.index, key=lambda x: (haupt[x], -tab.loc[x].sum()))
+    neu = {alt: i + 1 for i, alt in enumerate(reihe)}
+    return np.vectorize(neu.get)(c)
+
+
+hier13 = ordnen(fcluster(baum, 13, "maxclust"))
+hier29 = ordnen(fcluster(baum, K, "maxclust"))
+print(f"  ARI hierarchisch–spektral (k = 29): {adjusted_rand_score(spektral, hier29):.3f}")
+
+print("10 Dendrogramm")
+# Blätter des abgeschnittenen Baums = die 29 Cluster; Beschriftung mit Nummer und größten Tumortypen
+roh29 = fcluster(baum, K, "maxclust")
+blatt_von_knoten = {}
+mitglieder = {i: [i] for i in range(n)}
+for j, (a_, b_, _, _) in enumerate(baum):
+    mitglieder[n + j] = mitglieder.pop(int(a_)) + mitglieder.pop(int(b_))
+    if len(mitglieder) == K:
+        break
+for knoten_id, m_ in mitglieder.items():
+    blatt_von_knoten[knoten_id] = np.asarray(m_)
+
+
+def blattname(knoten_id):
+    m_ = blatt_von_knoten[knoten_id]
+    nr = pd.Series(hier29[m_]).mode()[0]
+    anteile = pd.Series(study[m_]).value_counts()
+    teile = [g for g, v in anteile.items() if v >= max(5, 0.1 * len(m_))][:3]
+    return f"{', '.join(teile)}  ({de(len(m_))})  {nr:>2}"
+
+
+set_link_color_palette([BLAU, PETROL, ORANGE, "#7a4f9e", "#b0413e", "#4f8a3a", "#8a6d3b"])
+fig, ax = plt.subplots(figsize=(5.9, 3.45))
+dendrogram(baum, truncate_mode="lastp", p=K, orientation="left", leaf_label_func=blattname, ax=ax,
+           color_threshold=hoehe[n - 13], above_threshold_color=MUTED, show_contracted=False)
+set_link_color_palette(None)
+ax.tick_params(axis="y", labelsize=5.4, length=0)
+ax.tick_params(axis="x", labelsize=6)
+ax.grid(False)
+ax.axvline(hoehe[n - 13], color=TEXT, ls=":", lw=0.8)
+ax.axvline(hoehe[n - K], color=TEXT, ls="--", lw=0.8)
+ymax = ax.get_ylim()[1]
+ax.text(hoehe[n - 13], ymax, "k = 13", fontsize=6, va="bottom", ha="center")
+ax.text(hoehe[n - K], ymax, "k = 29", fontsize=6, va="bottom", ha="center")
+ax.set_xlabel("Verschmelzungshöhe (Zuwachs der Fehlerquadratsumme)", fontsize=6.5)
+ax.xaxis.set_major_formatter(lambda v, _: de(v))
+for s_ in ["left"]:
+    ax.spines[s_].set_visible(False)
+speichern(fig, "hier_dendrogramm.pdf")
+
+print("11 Heatmap (hierarchisch, k = 29)")
+t = pd.crosstab(study, hier29, normalize="index").loc[TYPES]
+fig, ax = plt.subplots(figsize=(5.9, 3.25))
+ax.imshow(t * 100, cmap="Greys", vmin=0, vmax=100, aspect="auto")
+ax.set_xticks(range(t.shape[1]), t.columns, fontsize=5.5)
+ax.set_yticks(range(len(TYPES)), TYPES, fontsize=5.2)
+for i in range(t.shape[0]):
+    for j in range(t.shape[1]):
+        if t.iat[i, j] >= 0.1:
+            ax.text(j, i, de(100 * t.iat[i, j]), ha="center", va="center", fontsize=3.8, color="white" if t.iat[i, j] > 0.5 else TEXT)
+ax.grid(False)
+ax.tick_params(length=0)
+ax.set_xlabel("Cluster", fontsize=7)
+speichern(fig, "hier_heatmap.pdf")
+
+print("12 Ko-Clustering: hierarchisch gegen spektral")
+ko_h = pd.DataFrame(np.mean([ko_anteil(fcluster(baum, k, "maxclust")) for k in K_RASTER], axis=0), index=TYPES, columns=TYPES)
+oben = np.triu(np.ones(ko.shape, dtype=bool), k=1)
+vgl = pd.DataFrame([(TYPES[i], TYPES[j], ko.iat[i, j], ko_h.iat[i, j]) for i, j in zip(*np.where(oben))],
+                   columns=["A", "B", "spektral", "hierarchisch"])
+print(f"  Korrelation über {len(vgl)} Paare: {np.corrcoef(vgl['spektral'], vgl['hierarchisch'])[0, 1]:.3f}")
+fig, ax = plt.subplots(figsize=(4.3, 3.0))
+ax.plot([0, 100], [0, 100], color=GRID, lw=0.8, zorder=0)
+ax.scatter(vgl["spektral"] * 100, vgl["hierarchisch"] * 100, s=5, color=MUTED, alpha=0.5, linewidths=0)
+markiert = vgl[vgl[["spektral", "hierarchisch"]].max(axis=1) >= 0.45].reset_index(drop=True)
+diff = markiert["hierarchisch"] - markiert["spektral"]
+farbe = np.where(diff > 0.2, ORANGE, np.where(diff < -0.2, PETROL, BLAU))
+xy = markiert[["spektral", "hierarchisch"]].to_numpy() * 100
+ax.scatter(xy[:, 0], xy[:, 1], s=12, color=farbe, zorder=2)
+# beschriftete Paare mit festem Versatz der Beschriftung (in Prozentpunkten), damit sich nichts überdeckt
+VERSATZ = {("COAD", "READ"): (0, 5), ("UVM", "SKCM"): (0, 5), ("CHOL", "PAAD"): (0, 5), ("DLBC", "THYM"): (0, 5), ("ACC", "KICH"): (3, 5),
+           ("MESO", "SARC"): (-8, 5), ("GBM", "LGG"): (2, 10), ("OV", "UCEC"): (-14, -5), ("PAAD", "STAD"): (8, 10),
+           ("HNSC", "LUSC"): (12, 6), ("HNSC", "CESC"): (12, -3), ("UCEC", "UCS"): (12, -6), ("HNSC", "BLCA"): (14, 6),
+           ("PAAD", "COAD"): (-14, 4), ("LIHC", "CHOL"): (12, -4)}
+for (a_, b_), (x_, y_), f_ in zip(markiert[["A", "B"]].to_numpy(), xy, farbe):
+    v = VERSATZ.get((a_, b_)) or VERSATZ.get((b_, a_))
+    if v is None:
+        continue
+    lx, ly = x_ + v[0], y_ + v[1]
+    if np.hypot(*v) > 6:
+        ax.plot([x_, lx], [y_, ly - np.sign(v[1]) * 1.5], color=MUTED, lw=0.4, zorder=1)
+    ax.text(lx, ly, f"{a_}–{b_}", fontsize=6, ha="center", va="center", color=f_, zorder=3,
+            bbox=dict(boxstyle="round,pad=0.05", fc="white", ec="none", alpha=0.8))
+ax.text(97, 6, "nur spektral", ha="right", fontsize=6.5, color=PETROL, fontweight="semibold")
+ax.text(3, 96, "nur Ward", ha="left", va="top", fontsize=6.5, color=ORANGE, fontweight="semibold")
+ax.set_xlim(0, 100)
+ax.set_ylim(0, 100)
+ax.set_xlabel("Ko-Clustering spektral [%]", fontsize=7)
+ax.set_ylabel("Ko-Clustering Ward [%]", fontsize=7)
+ax.grid(False)
+speichern(fig, "hier_vergleich.pdf")
 print("fertig")

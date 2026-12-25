@@ -22,7 +22,7 @@ Vorgegeben bzw. vereinbart: Hauptkomponentenanalyse (PCA) plus ein weiteres Verf
 | PCA | fertig | `notebooks/pca.ipynb` |
 | UMAP (Erklärung und Anwendung) | fertig | `umap_erklaerung.md`, `notebooks/umap.ipynb` |
 | Zwischenpräsentation | gehalten | `praesentation/zwischenpraesentation/` |
-| Abschlusspräsentation: Rückblick, spektrales Clustering (Vorgehen und Ergebnisse, alternative Darstellungen) | begonnen | `praesentation/abschlusspraesentation/` |
+| Abschlusspräsentation: Rückblick, spektrales und hierarchisches Clustering (jeweils Vorgehen und Ergebnisse) | begonnen | `praesentation/abschlusspraesentation/` |
 | Spektrales Clustering: Erklärung, Bezug zur Forschungsfrage, Entscheidungen | fertig | `spektrales_clustering/` |
 | Spektrales Clustering auf den ersten 50 PCs | fertig | `notebooks/spektrales_clustering.ipynb` |
 | Zweites Clustering-Verfahren: hierarchisches Clustering (Ward) auf den ersten 50 PCs | fertig | `notebooks/hierarchisches_clustering.ipynb`, `hierarchisches_clustering/` |
@@ -51,9 +51,11 @@ praesentation/
     umap_abbildungen/*.png     eingecheckte PNGs aus dem UMAP-Teil
   abschlusspraesentation/
     abschlusspraesentation.tex Kopie der Vorlage: 1. Rückblick (Forschungsfrage, PCA, UMAP), 2. spektrales Clustering (Vorgehen),
-                               3. spektrales Clustering auf unseren Daten (Ergebnisse und alternative Darstellungen);
+                               3. spektrales Clustering auf unseren Daten (Ergebnisse und alternative Darstellungen),
+                               4. hierarchisches Clustering (Motivation, Abgrenzung, Vorgehen), 5. hierarchisches Clustering auf unseren Daten (mit Vergleich);
                                holt Abbildungen des Rückblicks über \graphicspath aus ../zwischenpraesentation/
-    abbildungen.py             erzeugt abschlusspraesentation/abbildungen/spektral_*.pdf (nicht eingecheckt); braucht die Ergebnisse von notebooks/spektrales_clustering.ipynb
+    abbildungen.py             erzeugt abschlusspraesentation/abbildungen/spektral_*.pdf und hier_*.pdf (nicht eingecheckt);
+                               braucht die Ergebnisse von notebooks/spektrales_clustering.ipynb, rechnet die Ward-Bäume wie notebooks/hierarchisches_clustering.ipynb neu
     abschlusspraesentation.pdf kompilierte Folien (wie bei der Zwischenpräsentation absichtlich eingecheckt)
 requirements.txt               gepinnte Abhängigkeiten (numpy 2.5, pandas 3.0, scikit-learn 1.9, scipy 1.18, umap-learn 0.6, …)
 data/                          NICHT im Repository (.gitignore), wird von den Notebooks befüllt
@@ -131,7 +133,7 @@ Umgesetzt sind Aufbereitung, PCA, UMAP, spektrales Clustering und hierarchisches
 **Präsentation:**
 - Jede Präsentation hat einen eigenen Ordner unter `praesentation/`; kompilieren jeweils in ihrem Ordner mit `latexmk -lualatex <name>.tex` (braucht Fira Sans).
   Abbildungen aus dem Projektordner mit `.venv/bin/python praesentation/zwischenpraesentation/abbildungen.py`; das Skript braucht alle Dateien aus `data/pancanatlas/`.
-  Die Abschlusspräsentation verwendet für den Rückblick dieselben Abbildungen; ihre eigenen erzeugt `.venv/bin/python praesentation/abschlusspraesentation/abbildungen.py` (etwa eine Minute).
+  Die Abschlusspräsentation verwendet für den Rückblick dieselben Abbildungen; ihre eigenen erzeugt `.venv/bin/python praesentation/abschlusspraesentation/abbildungen.py` (etwa eineinhalb Minuten).
 - Eigene Makros/Farben nutzen (`kasten`, `beispiel`, `\bild`, `\kennzahl`, `\gen`, Farben `titelbalken`, `petrol`, `blau`, `orange`). Neue Folien in `abschlusspraesentation.tex` ergänzen; die Zwischenpräsentation nicht mehr ändern.
 
 **Git:**
