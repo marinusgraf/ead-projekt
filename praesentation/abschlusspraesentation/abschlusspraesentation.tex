@@ -616,4 +616,213 @@
   \end{columns}
 \end{frame}
 
+
+% ==================================================================
+\abschnittsfolie{3.\enspace Spektrales Clustering\\auf unseren Daten}
+
+% ------------------------------------------------------------------
+\begin{frame}{Unser Graph}
+  \centering
+  \kennzahl{$q = 15$}{Nachbarn je Tumor\\(wie bei UMAP)}\hfill
+  \kennzahl{$\sigma \approx 65$}{Median der Abstände\\zum 15.~Nachbarn}\hfill
+  \kennzahl{0,22\,\%}{der $9.720^2$ möglichen Einträge\\von $W$ sind besetzt}
+  \vspace{0.4cm}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \small
+      \begin{itemize}\setlength{\itemsep}{0.12cm}
+        \item Eingabe: die ersten \textbf{50 Hauptkomponenten} der 9.720 Primärtumoren.
+        \item Ab $q = 5$ hängt der Graph zusammen, \textbf{bis auf die akute myeloische Leukämie}: Keine ihrer 173 Proben hat einen Nachbarn aus einem anderen Tumortyp, auch nicht mit $q = 30$.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{entscheidung}
+        \small $q = 15$: wie bei UMAP. $q = 10$ und $q = 30$ ergeben fast dieselben Cluster (bereinigter Rand-Index 0,96 und 0,97).
+      \end{entscheidung}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Wie viele Cluster?}
+  \bild[0.88\textwidth]{spektral_eigenluecke.pdf}
+  \vspace{0.1cm}
+  \begin{entscheidung}
+    \small \textbf{$k = 29$}: dort liegt die größte Eigenlücke ($\lambda_{29} \approx 0{,}029$, $\lambda_{30} \approx 0{,}042$), und die Lösung ist eine der stabilsten (mittlerer ARI 0,965).
+    Die Tumortypen haben wir dafür nicht verwendet; $k = 33$ war kein Kandidat.
+  \end{entscheidung}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Wie verteilen sich die Tumortypen auf die Cluster?}
+  \begin{columns}[c]
+    \begin{column}{0.72\textwidth}
+      \bild[\linewidth]{spektral_heatmap.pdf}
+    \end{column}
+    \begin{column}{0.26\textwidth}
+      \small
+      Zeile: ein Tumortyp. Zahl: Anteil seiner Proben im Cluster (in \%).
+      \par\medskip
+      \textbf{Diagonale:} Die meisten Tumortypen bilden ein eigenes Cluster.
+      \par\medskip
+      \textbf{Mehrere Einträge in einer Spalte:} verschiedene Tumortypen im selben Cluster.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Sechs gemischte Cluster}
+  \centering\footnotesize
+  \begin{tabularx}{\textwidth}{@{}r Y l@{}}
+    \toprule
+    Cluster & Inhalt (Anteil des Tumortyps, der in diesem Cluster liegt) & Art der Ähnlichkeit \\
+    \midrule
+    16 & Dickdarm, Mastdarm (99\,\%), dazu Teile von Magen und Speiseröhre & gleiches Organ \\
+    15 & Magen, Bauchspeicheldrüse (97\,\%), Speiseröhre (35\,\%) & oberer Verdauungstrakt \\
+    17 & Kopf-Hals, Lunge-Plattenepithel, Gebärmutterhals (91\,\%), Speiseröhre (51\,\%), Harnblase (32\,\%) & Plattenepithelkarzinome \\
+    14 & Leber, Gallengang (83\,\%) & gemeinsame Herkunft \\
+    1 & Glioblastom (94\,\%), niedriggradiges Gliom (14\,\%) & gleiches Organ \\
+    27 & Endometrium, Karzinosarkom (23\,\%) & gynäkologische Tumoren \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.2cm}
+  \begin{kasten}
+    \small \textbf{Gemischt:} mindestens zwei Tumortypen mit je mindestens 10\,\% ihrer eigenen Proben im Cluster. Die Bauchspeicheldrüse hat gar kein eigenes Cluster.
+  \end{kasten}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Geteilte Tumortypen: Untertypen statt Batch-Effekte}
+  \begin{columns}[t]
+    \begin{column}{0.52\textwidth}
+      \kastentitel{Teilung folgt bekannten Untertypen}
+      \small
+      \begin{itemize}\setlength{\itemsep}{0.1cm}
+        \item \textbf{Speiseröhre} nach Histologie: Plattenepithelkarzinome bei den Plattenepithelkarzinomen anderer Organe (90 von 94), Adenokarzinome bei Magen und Darm (86 von 88).
+        \item \textbf{Brustkrebs} nach dem Östrogenrezeptor (\gen{ESR1}).
+        \item \textbf{Schilddrüse} (follikuläre Variante) und \textbf{Sarkom} (Leiomyosarkome).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \kastentitel{Geprüft und ausgeschlossen}
+      \small
+      \begin{itemize}\setlength{\itemsep}{0.1cm}
+        \item Keine Teilung folgt Zentrum, Platte oder Sequenziergerät (bereinigter Rand-Index höchstens 0,06).
+        \item Hodentumoren und Karzinosarkome im Plattenepithel-Cluster haben kaum Plattenepithel-Nachbarn (0,7\,\% und 2,3\,\%): \textbf{keine} Ähnlichkeit.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.25cm}
+  \begin{kasten}
+    \small Bei der Speiseröhre ist der \textbf{Gewebetyp} wichtiger als das Organ, wie schon bei UMAP.
+  \end{kasten}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Welche Tumortypen bleiben zusammen?}
+  \bild[0.86\textwidth]{spektral_ko_paare.pdf}
+  \vspace{0.15cm}
+  \begin{kasten}
+    \small \textbf{Ko-Clustering:} Anteil der Probenpaare zweier Tumortypen im selben Cluster, gemittelt über $k = 5$ bis 45.
+    \textbf{bis $k$:} größtes $k$, bei dem beide noch überwiegend im selben Cluster liegen.
+    Dick- und Mastdarm sowie Magen und Speiseröhre bleiben auch bei 45 Clustern zusammen.
+  \end{kasten}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Rechenaufwand}
+  \centering
+  \kennzahl{1,7 statt 756}{Megabyte für $W$:\\dünn besetzt statt dicht}\hfill
+  \kennzahl{0,13 statt 18--22}{Sekunden für 60 Eigenvektoren:\\\texttt{eigsh} statt volle Zerlegung}\hfill
+  \kennzahl{0,4}{Sekunden für die\\blockweise Nachbarsuche}
+  \vspace{0.6cm}
+  \begin{kasten}
+    \small Graph und Eigenvektoren zusammen brauchen unter einer Sekunde. Am längsten dauert die Prüfung der Stabilität (rund eine Minute), weil sie Graph und Eigenvektoren zwanzigmal neu berechnet.
+    Die volle Zerlegung wächst mit $n^3$, ein Schritt von \texttt{eigsh} nur mit $nq$.
+  \end{kasten}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Zwischenfazit spektrales Clustering}
+  \begin{columns}[t]
+    \begin{column}{0.5\textwidth}
+      \begin{kasten}
+        \kastentitel{Ähnliche Tumortypen}
+        \small
+        \begin{itemize}
+          \item Dick- und Mastdarm: praktisch nicht zu trennen
+          \item Magen, Bauchspeicheldrüse, Adenokarzinome der Speiseröhre
+          \item Plattenepithelkarzinome von Kopf-Hals, Lunge, Gebärmutterhals, Speiseröhre
+          \item Leber und Gallengang; die beiden Hirntumoren
+        \end{itemize}
+      \end{kasten}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{kasten}
+        \kastentitel{Zum Verfahren}
+        \small
+        \begin{itemize}
+          \item stabil und robust gegenüber $q$ und $\sigma$
+          \item schnell dank dünn besetztem Graphen
+          \item Vorsicht bei kleinen, uneinheitlichen Tumortypen: k-Means schlägt sie großen Clustern zu
+        \end{itemize}
+      \end{kasten}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Andere Darstellung: Sankey-Diagramm}
+  \begin{columns}[c]
+    \begin{column}{0.68\textwidth}
+      \bild[\linewidth]{spektral_sankey.pdf}
+    \end{column}
+    \begin{column}{0.3\textwidth}
+      \small
+      Bänder fließen vom Tumortyp zum Cluster, die Breite ist die Zahl der Proben.
+      \par\medskip
+      \textbf{Zusammenlaufende Bänder:} gemischte Cluster (Cluster 17).
+      \par\medskip
+      \textbf{Sich teilende Bänder:} geteilte Tumortypen (Speiseröhre, Harnblase).
+      \par\medskip
+      {\color{grau}\footnotesize Ausschnitt: Tumortypen der gemischten Cluster.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Andere Darstellung: UMAP-Bild nach Cluster}
+  \bild[0.8\textwidth]{spektral_umap.pdf}
+  \vspace{0.1cm}
+  \begin{kasten}
+    \small Die Cluster entsprechen meist den Inseln im UMAP-Bild, obwohl sie ohne UMAP berechnet wurden. Das Bild dient nur der Anschauung; die Lage der Inseln zueinander ist nicht deutbar.
+  \end{kasten}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Andere Darstellung: Netzwerk der Tumortypen}
+  \begin{columns}[c]
+    \begin{column}{0.6\textwidth}
+      \bild[\linewidth]{spektral_netzwerk.pdf}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \small
+      \textbf{Knoten:} Tumortypen an der mittleren Lage ihrer Proben im UMAP-Bild, Größe nach Probenzahl.
+      \par\medskip
+      \textbf{Kanten:} Ko-Clustering von mindestens 40\,\%, Strichstärke nach Stärke.
+      \par\medskip
+      Die zusammenhängenden Teile sind die Gruppen ähnlicher Tumortypen: Plattenepithel, Verdauungstrakt, gynäkologische Tumoren, Hirntumoren, Leber und Gallengang.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Andere Darstellung: Zusammensetzung der Cluster}
+  \bild[0.82\textwidth]{spektral_balken.pdf}
+  \vspace{0.1cm}
+  \begin{kasten}
+    \small Ein Balken pro Cluster, gefärbt nach Tumortyp; darüber die Tumortypen mit mindestens 15\,\% der Proben. Größe und Mischung der Cluster sind auf einen Blick sichtbar.
+  \end{kasten}
+\end{frame}
+
 \end{document}
