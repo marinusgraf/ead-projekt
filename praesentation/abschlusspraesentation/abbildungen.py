@@ -202,24 +202,8 @@ a2.yaxis.set_major_formatter(lambda v, _: de(v, 2))
 fig.tight_layout(w_pad=2)
 speichern(fig, "spektral_eigenluecke.pdf")
 
-# ================================================================ 2. Heatmap Tumortyp × Cluster
-print("2 Heatmap")
-t = pd.crosstab(study, cluster, normalize="index").loc[TYPES]
-fig, ax = plt.subplots(figsize=(5.9, 3.25))
-ax.imshow(t * 100, cmap="Greys", vmin=0, vmax=100, aspect="auto")
-ax.set_xticks(range(t.shape[1]), t.columns, fontsize=5.5)
-ax.set_yticks(range(len(TYPES)), TYPES, fontsize=5.2)
-for i in range(t.shape[0]):
-    for j in range(t.shape[1]):
-        if t.iat[i, j] >= 0.1:
-            ax.text(j, i, de(100 * t.iat[i, j]), ha="center", va="center", fontsize=3.8, color="white" if t.iat[i, j] > 0.5 else TEXT)
-ax.grid(False)
-ax.tick_params(length=0)
-ax.set_xlabel("Cluster", fontsize=7)
-speichern(fig, "spektral_heatmap.pdf")
-
-# ================================================================ 3. Ko-Clustering: stärkste Paare
-print("3 Ko-Clustering")
+# ================================================================ 2. Ko-Clustering: stärkste Paare
+print("2 Ko-Clustering")
 loesungen = {k: kmeans(U, k) for k in K_RASTER}
 
 
@@ -255,8 +239,8 @@ ax.grid(False)
 ax.spines["bottom"].set_visible(False)
 speichern(fig, "spektral_ko_paare.pdf")
 
-# ================================================================ 4. Sankey-Diagramm Tumortyp → Cluster (Ausschnitt)
-print("4 Sankey")
+# ================================================================ 3. Sankey-Diagramm Tumortyp → Cluster (Ausschnitt)
+print("3 Sankey")
 AUSWAHL = ["GBM", "LGG", "LIHC", "CHOL", "PAAD", "STAD", "ESCA", "COAD", "READ", "HNSC", "LUSC", "CESC", "BLCA", "UCEC", "UCS", "OV"]
 m = np.isin(study, AUSWAHL)
 fluss = pd.crosstab(study[m], cluster[m]).loc[AUSWAHL]
@@ -307,8 +291,8 @@ ax.set_ylim(max(gesamt_links, y1) + 5, -5)
 ohne_achsen(ax)
 speichern(fig, "spektral_sankey.pdf")
 
-# ================================================================ 5. UMAP-Bild nach Tumortyp und nach Cluster
-print("5 UMAP nach Cluster")
+# ================================================================ 4. UMAP-Bild nach Tumortyp und nach Cluster
+print("4 UMAP nach Cluster")
 fig, (a1, a2) = plt.subplots(1, 2, figsize=(5.9, 2.7))
 for t_ in TYPES:
     mm = study == t_
@@ -326,8 +310,8 @@ for a, titel in [(a1, "eingefärbt nach Tumortyp"), (a2, "eingefärbt nach Clust
 fig.tight_layout(w_pad=1)
 speichern(fig, "spektral_umap.pdf")
 
-# ================================================================ 6. Netzwerk der Tumortypen
-print("6 Netzwerk")
+# ================================================================ 5. Netzwerk der Tumortypen
+print("5 Netzwerk")
 pos = {t_: np.median(E[study == t_], axis=0) for t_ in TYPES}
 groesse = pd.Series(study).value_counts()
 fig, ax = plt.subplots(figsize=(5.0, 3.3))
@@ -347,27 +331,34 @@ ohne_achsen(ax)
 speichern(fig, "spektral_netzwerk.pdf")
 print(f"  Kanten mit Ko-Clustering ≥ {SCHWELLE:.0%}: {(paare['ko'] >= SCHWELLE).sum()}")
 
-# ================================================================ 7. Gestapelte Balken je Cluster
-print("7 Balken")
-tab = pd.crosstab(cluster, study)[TYPES]
-fig, ax = plt.subplots(figsize=(5.9, 2.4))
-unten = np.zeros(K)
-for t_ in TYPES:
-    ax.bar(tab.index, tab[t_], bottom=unten, color=FARBE[t_], width=0.8, linewidth=0)
-    unten += tab[t_].to_numpy()
-for c in tab.index:
-    r = tab.loc[c][tab.loc[c] >= 0.15 * tab.loc[c].sum()].sort_values(ascending=False)
-    ax.text(c, tab.loc[c].sum() + 15, "\n".join(r.index[:3]), ha="center", va="bottom", fontsize=4.6, linespacing=0.95)
-ax.set_xticks(tab.index, tab.index, fontsize=5.5)
-ax.tick_params(axis="x", length=0)
-ax.set_xlabel("Cluster", fontsize=7)
-ax.set_ylabel("Proben", fontsize=7)
-ax.set_ylim(0, tab.sum(axis=1).max() * 1.22)
-ax.yaxis.set_major_formatter(lambda v, _: de(v))
-speichern(fig, "spektral_balken.pdf")
+# ================================================================ 6. Gestapelte Balken je Cluster
+print("6 Balken")
+
+
+def balken(c, name):
+    """Ein Balken pro Cluster, gefärbt nach Tumortyp; darüber die Tumortypen mit mindestens 15 % der Proben des Clusters."""
+    tab = pd.crosstab(c, study)[TYPES]
+    fig, ax = plt.subplots(figsize=(5.9, 2.4))
+    unten = np.zeros(len(tab))
+    for t_ in TYPES:
+        ax.bar(tab.index, tab[t_], bottom=unten, color=FARBE[t_], width=0.8, linewidth=0)
+        unten += tab[t_].to_numpy()
+    for cl in tab.index:
+        r = tab.loc[cl][tab.loc[cl] >= 0.15 * tab.loc[cl].sum()].sort_values(ascending=False)
+        ax.text(cl, tab.loc[cl].sum() + 15, "\n".join(r.index[:3]), ha="center", va="bottom", fontsize=4.6, linespacing=0.95)
+    ax.set_xticks(tab.index, tab.index, fontsize=5.5)
+    ax.tick_params(axis="x", length=0)
+    ax.set_xlabel("Cluster", fontsize=7)
+    ax.set_ylabel("Proben", fontsize=7)
+    ax.set_ylim(0, tab.sum(axis=1).max() * 1.22)
+    ax.yaxis.set_major_formatter(lambda v, _: de(v))
+    speichern(fig, name)
+
+
+balken(cluster, "spektral_balken.pdf")
 
 # ================================================================ Hierarchisches Clustering (wie notebooks/hierarchisches_clustering.ipynb)
-print("8 Hierarchisches Clustering: Linkage-Vergleich")
+print("7 Hierarchisches Clustering: Linkage-Vergleich")
 Z50d = Z50.astype(np.float64)
 abstaende = pdist(Z50d)
 spektral = cluster
@@ -394,7 +385,7 @@ achsen[0].set_ylabel("Proben", fontsize=7)
 fig.tight_layout(w_pad=0.6)
 speichern(fig, "hier_linkage.pdf")
 
-print("9 Höhensprung und Stabilität (Ward)")
+print("8 Höhensprung und Stabilität (Ward)")
 baum = baeume["ward"]
 hoehe = baum[:, 2]
 sprung = pd.Series({k: hoehe[n - k] / hoehe[n - k - 1] for k in range(2, 61)})
@@ -449,7 +440,7 @@ hier13 = ordnen(fcluster(baum, 13, "maxclust"))
 hier29 = ordnen(fcluster(baum, K, "maxclust"))
 print(f"  ARI hierarchisch–spektral (k = 29): {adjusted_rand_score(spektral, hier29):.3f}")
 
-print("10 Dendrogramm")
+print("9 Dendrogramm")
 # Blätter des abgeschnittenen Baums = die 29 Cluster; Beschriftung mit Nummer und größten Tumortypen
 roh29 = fcluster(baum, K, "maxclust")
 blatt_von_knoten = {}
@@ -489,22 +480,10 @@ for s_ in ["left"]:
     ax.spines[s_].set_visible(False)
 speichern(fig, "hier_dendrogramm.pdf")
 
-print("11 Heatmap (hierarchisch, k = 29)")
-t = pd.crosstab(study, hier29, normalize="index").loc[TYPES]
-fig, ax = plt.subplots(figsize=(5.9, 3.25))
-ax.imshow(t * 100, cmap="Greys", vmin=0, vmax=100, aspect="auto")
-ax.set_xticks(range(t.shape[1]), t.columns, fontsize=5.5)
-ax.set_yticks(range(len(TYPES)), TYPES, fontsize=5.2)
-for i in range(t.shape[0]):
-    for j in range(t.shape[1]):
-        if t.iat[i, j] >= 0.1:
-            ax.text(j, i, de(100 * t.iat[i, j]), ha="center", va="center", fontsize=3.8, color="white" if t.iat[i, j] > 0.5 else TEXT)
-ax.grid(False)
-ax.tick_params(length=0)
-ax.set_xlabel("Cluster", fontsize=7)
-speichern(fig, "hier_heatmap.pdf")
+print("10 Balken (hierarchisch, k = 29)")
+balken(hier29, "hier_balken.pdf")
 
-print("12 Ko-Clustering: hierarchisch gegen spektral")
+print("11 Ko-Clustering: hierarchisch gegen spektral")
 ko_h = pd.DataFrame(np.mean([ko_anteil(fcluster(baum, k, "maxclust")) for k in K_RASTER], axis=0), index=TYPES, columns=TYPES)
 oben = np.triu(np.ones(ko.shape, dtype=bool), k=1)
 vgl = pd.DataFrame([(TYPES[i], TYPES[j], ko.iat[i, j], ko_h.iat[i, j]) for i, j in zip(*np.where(oben))],

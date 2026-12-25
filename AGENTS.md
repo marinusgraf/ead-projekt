@@ -22,7 +22,7 @@ Vorgegeben bzw. vereinbart: Hauptkomponentenanalyse (PCA) plus ein weiteres Verf
 | PCA | fertig | `notebooks/pca.ipynb` |
 | UMAP (Erklärung und Anwendung) | fertig | `umap_erklaerung.md`, `notebooks/umap.ipynb` |
 | Zwischenpräsentation | gehalten | `praesentation/zwischenpraesentation/` |
-| Abschlusspräsentation: Rückblick, spektrales und hierarchisches Clustering (jeweils Vorgehen und Ergebnisse) | begonnen | `praesentation/abschlusspraesentation/` |
+| Abschlusspräsentation: Rückblick, spektrales und hierarchisches Clustering (jeweils Vorgehen und Ergebnisse), Zusammenfassung mit Literatur | Entwurf fertig | `praesentation/abschlusspraesentation/` |
 | Spektrales Clustering: Erklärung, Bezug zur Forschungsfrage, Entscheidungen | fertig | `spektrales_clustering/` |
 | Spektrales Clustering auf den ersten 50 PCs | fertig | `notebooks/spektrales_clustering.ipynb` |
 | Zweites Clustering-Verfahren: hierarchisches Clustering (Ward) auf den ersten 50 PCs | fertig | `notebooks/hierarchisches_clustering.ipynb`, `hierarchisches_clustering/` |
@@ -52,11 +52,13 @@ praesentation/
   abschlusspraesentation/
     abschlusspraesentation.tex Kopie der Vorlage: 1. Rückblick (Forschungsfrage, PCA, UMAP), 2. spektrales Clustering (Vorgehen),
                                3. spektrales Clustering auf unseren Daten (Ergebnisse und alternative Darstellungen),
-                               4. hierarchisches Clustering (Motivation, Abgrenzung, Vorgehen), 5. hierarchisches Clustering auf unseren Daten (mit Vergleich);
+                               4. hierarchisches Clustering (Motivation, Abgrenzung, Vorgehen), 5. hierarchisches Clustering auf unseren Daten (mit Vergleich),
+                               6. Zusammenfassung und Einordnung in die Literatur (Hoadley und andere 2018 und weitere TCGA-Arbeiten);
                                holt Abbildungen des Rückblicks über \graphicspath aus ../zwischenpraesentation/
-    abbildungen.py             erzeugt abschlusspraesentation/abbildungen/spektral_*.pdf und hier_*.pdf (nicht eingecheckt);
+    abbildungen.py             erzeugt abschlusspraesentation/abbildungen/spektral_*.pdf und hier_*.pdf (nicht eingecheckt; Verteilung auf Cluster als gestapelte Balken, keine Heatmap);
                                braucht die Ergebnisse von notebooks/spektrales_clustering.ipynb, rechnet die Ward-Bäume wie notebooks/hierarchisches_clustering.ipynb neu
     abschlusspraesentation.pdf kompilierte Folien (wie bei der Zwischenpräsentation absichtlich eingecheckt)
+literatur/README.md            zitierte TCGA-Arbeiten mit Links und Bezug zu unseren Ergebnissen; PDFs dort ablegen (nicht eingecheckt)
 requirements.txt               gepinnte Abhängigkeiten (numpy 2.5, pandas 3.0, scikit-learn 1.9, scipy 1.18, umap-learn 0.6, …)
 data/                          NICHT im Repository (.gitignore), wird von den Notebooks befüllt
 ```

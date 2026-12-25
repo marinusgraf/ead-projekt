@@ -655,19 +655,12 @@
 
 % ------------------------------------------------------------------
 \begin{frame}{Wie verteilen sich die Tumortypen auf die Cluster?}
-  \begin{columns}[c]
-    \begin{column}{0.72\textwidth}
-      \bild[\linewidth]{spektral_heatmap.pdf}
-    \end{column}
-    \begin{column}{0.26\textwidth}
-      \small
-      Zeile: ein Tumortyp. Zahl: Anteil seiner Proben im Cluster (in \%).
-      \par\medskip
-      \textbf{Diagonale:} Die meisten Tumortypen bilden ein eigenes Cluster.
-      \par\medskip
-      \textbf{Mehrere Einträge in einer Spalte:} verschiedene Tumortypen im selben Cluster.
-    \end{column}
-  \end{columns}
+  \bild[0.8\textwidth]{spektral_balken.pdf}
+  \vspace{0.1cm}
+  \begin{kasten}
+    \small Ein Balken pro Cluster, gefärbt nach Tumortyp; darüber die Tumortypen mit mindestens 15\,\% der Proben.
+    Die meisten Cluster sind \textbf{einfarbig}: Ein Tumortyp bildet ein eigenes Cluster. Mehrfarbige Balken sind die gemischten Cluster.
+  \end{kasten}
 \end{frame}
 
 % ------------------------------------------------------------------
@@ -816,14 +809,6 @@
   \end{columns}
 \end{frame}
 
-% ------------------------------------------------------------------
-\begin{frame}{Andere Darstellung: Zusammensetzung der Cluster}
-  \bild[0.82\textwidth]{spektral_balken.pdf}
-  \vspace{0.1cm}
-  \begin{kasten}
-    \small Ein Balken pro Cluster, gefärbt nach Tumortyp; darüber die Tumortypen mit mindestens 15\,\% der Proben. Größe und Mischung der Cluster sind auf einen Blick sichtbar.
-  \end{kasten}
-\end{frame}
 
 % ==================================================================
 \abschnittsfolie{4.\enspace Hierarchisches\\Clustering}
@@ -1178,17 +1163,12 @@
 
 % ------------------------------------------------------------------
 \begin{frame}{Wie verteilen sich die Tumortypen auf 29 Cluster?}
-  \begin{columns}[c]
-    \begin{column}{0.72\textwidth}
-      \bild[\linewidth]{hier_heatmap.pdf}
-    \end{column}
-    \begin{column}{0.26\textwidth}
-      \small
-      Gleiche Darstellung wie beim spektralen Clustering: Anteil der Proben jedes Tumortyps im Cluster (in \%).
-      \par\medskip
-      \textbf{11 gemischte Cluster} statt 6: Ward teilt große Gruppen auf und hängt kleine an.
-    \end{column}
-  \end{columns}
+  \bild[0.8\textwidth]{hier_balken.pdf}
+  \vspace{0.1cm}
+  \begin{kasten}
+    \small Gleiche Darstellung wie beim spektralen Clustering. \textbf{11 gemischte Cluster} statt 6, und die Cluster sind gleichmäßiger groß:
+    Ward teilt große Gruppen auf und hängt kleine an.
+  \end{kasten}
 \end{frame}
 
 % ------------------------------------------------------------------
@@ -1351,6 +1331,183 @@
       \end{kasten}
     \end{column}
   \end{columns}
+\end{frame}
+
+% ==================================================================
+\abschnittsfolie{6.\enspace Zusammenfassung\\und Einordnung}
+
+% ------------------------------------------------------------------
+\begin{frame}{Welche Tumortypen ähneln sich? Drei Antworten}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{kasten}[equal height group=drei]
+        \kastentitel{1.\enspace Meist entscheidet das Organ}
+        \small Die meisten der 33 Tumortypen bilden bei beiden Verfahren ein \textbf{eigenes} Cluster.
+        Ähnlichkeit über Organgrenzen hinweg ist die Ausnahme.
+      \end{kasten}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{kasten}[equal height group=drei]
+        \kastentitel{2.\enspace Sonst der Gewebetyp}
+        \small Wo sich Tumortypen mischen, folgt das dem Gewebe:
+        \begin{itemize}
+          \item Plattenepithelkarzinome aus fünf Organen
+          \item Adenokarzinome des Verdauungstrakts
+          \item Speiseröhre zerfällt nach Histologie
+        \end{itemize}
+      \end{kasten}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{kasten}[equal height group=drei, colback=white, colframe=linie]
+        \kastentitel{3.\enspace Manches hängt am Verfahren}
+        \small
+        \begin{itemize}
+          \item Gallengang: bei der Leber (spektral) oder bei Magen und Bauchspeicheldrüse (Ward)
+          \item Melanome, Thymom und Lymphom nur bei Ward eng verbunden
+        \end{itemize}
+      \end{kasten}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Ähnliche Tumortypen im Überblick}
+  \centering\footnotesize
+  \begin{tabularx}{\textwidth}{@{}Y c c l@{}}
+    \toprule
+    Paar bzw. Gruppe & spektral & Ward & Einschätzung \\
+    \midrule
+    Dick- und Mastdarm & 89\,\% & 90\,\% & {\color{petrol}\textbf{robust}} \\
+    Magen und Bauchspeicheldrüse & 58\,\% & 50\,\% & {\color{petrol}\textbf{robust}} \\
+    Glioblastom und niedriggradiges Gliom & 54\,\% & 54\,\% & {\color{petrol}\textbf{robust}} \\
+    Eierstock und Endometrium & 51\,\% & 52\,\% & {\color{petrol}\textbf{robust}} \\
+    Plattenepithel: Kopf-Hals mit Lunge bzw. Gebärmutterhals & 69--70\,\% & 42--46\,\% & {\color{petrol}\textbf{robust}}, Ward teilt sie auf \\
+    Magen und Speiseröhre & 54\,\% & 25\,\% & nach Histologie geteilt \\
+    Leber und Gallengang & 54\,\% & 8\,\% & {\color{orange}\textbf{verfahrensabhängig}} \\
+    Gallengang und Bauchspeicheldrüse & 18\,\% & 61\,\% & {\color{orange}\textbf{verfahrensabhängig}} \\
+    Melanome von Haut und Auge & 37\,\% & 65\,\% & {\color{orange}\textbf{verfahrensabhängig}} \\
+    \bottomrule
+  \end{tabularx}
+  \quelle{Ko-Clustering: Anteil der Probenpaare im selben Cluster, gemittelt über $k = 5$ bis 45; beide Verfahren auf den ersten 50 Hauptkomponenten.}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Die beiden Verfahren im Vergleich}
+  \centering\footnotesize\renewcommand{\arraystretch}{1.0}
+  \begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+    \toprule
+    & spektrales Clustering & hierarchisches Clustering (Ward) \\
+    \midrule
+    Ähnlichkeit über & Nachbarschaften im $q$-NN-Graphen & Mittelpunkte, alle paarweisen Abstände \\
+    Ergebnis & eine Einteilung je $k$ & ein Baum für alle $k$ \\
+    Stabilität bei $k = 29$ & \textbf{0,965} & 0,806 \\
+    Robustheit gegenüber Parametern & \textbf{hoch} ($q$, $\sigma$: ARI 0,96 bis 0,97) & gering (Linkage: ARI 0,43 bis 0,47) \\
+    Speicher & \textbf{1,7 Megabyte} & 378 Megabyte, wächst mit $n^2$ \\
+    Stärke, Schwäche & hält zusammenhängende Gruppen zusammen; kleine Tumortypen gehen in großen auf & zeigt Stufen der Ähnlichkeit; Größenvorliebe teilt große Gruppen \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.05cm}
+  \begin{kasten}
+    \small Bei 29 Clustern stimmen beide weitgehend überein (bereinigter Rand-Index 0,73). Was beide finden, gilt uns als belastbar.
+  \end{kasten}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Einordnung: Hoadley und andere (2018)}
+  \begin{columns}[t]
+    \begin{column}{0.42\textwidth}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{0.06cm}
+        \item TCGA-Konsortium, \textit{Cell} 2018: rund \textbf{10.000 Tumoren}, dieselben \textbf{33 Tumortypen}.
+        \item Clustering mit fünf Datenarten, darunter die Genexpression (mRNA): 25 Gruppen.
+        \item Die Gruppen ordnen sich vor allem nach \textbf{Histologie, Gewebetyp und Herkunftsorgan} (\glqq cell of origin\grqq).
+      \end{itemize}
+      \begin{kasten}
+        \small Mit 50 Hauptkomponenten und zwei effizienten Verfahren finden wir \textbf{dieselbe Grundstruktur}.
+      \end{kasten}
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \scriptsize\renewcommand{\arraystretch}{1.0}
+      \begin{tabularx}{\linewidth}{@{}Y c c@{}}
+        \toprule
+        Gruppe bei Hoadley (mRNA) & spektral & Ward \\
+        \midrule
+        Plattenepithel aus fünf Organen & ja & teilweise \\
+        Darm, Magen, Adenokarzinome der Speiseröhre & ja & ja \\
+        Bauchspeicheldrüse, Magen & ja & ja \\
+        Leber, Gallengang & ja & nein \\
+        Glioblastom, Gliom, Phäochromozytom & teilweise & teilweise \\
+        Melanome von Haut und Auge & teilweise & ja \\
+        klarzellige und papilläre Niere & teilweise & teilweise \\
+        Nebennierenrinde, chromophobe Niere & nein & ja \\
+        Leukämie, Lymphom, Thymom & nein & teilweise \\
+        \bottomrule
+      \end{tabularx}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Weitere TCGA-Arbeiten zu einzelnen Ergebnissen}
+  \centering\scriptsize\renewcommand{\arraystretch}{1.05}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{3.4cm} Y@{}}
+    \toprule
+    Unser Ergebnis & Arbeit & Aussage dort \\
+    \midrule
+    Plattenepithelkarzinome über Organgrenzen & Hoadley und andere 2014; Campbell und andere 2018 & Lunge, Kopf-Hals und ein Teil der Harnblase bilden einen Untertyp; Plattenepithelkarzinome aus fünf Organen gemeinsam untersucht \\
+    Speiseröhre nach Histologie geteilt & TCGA 2017 (Speiseröhre) & Plattenepithelkarzinome der Speiseröhre ähneln denen anderer Organe stärker als den Adenokarzinomen; diese ähneln dem Magenkarzinom \\
+    Adenokarzinome des Verdauungstrakts & Liu und andere 2018 & gemeinsame Analyse von Speiseröhre, Magen, Dick- und Mastdarm \\
+    seröses Endometrium beim Eierstock (Ward) & TCGA 2013 (Endometrium) & seröse Endometriumkarzinome teilen Merkmale mit serösen Eierstock- und basal-ähnlichen Brustkarzinomen \\
+    Gallengang widersprüchlich & Farshidfar und andere 2017 & Gallengangskarzinome außerhalb der Leber liegen bei der Bauchspeicheldrüse, einige Leberkarzinome beim Gallengang \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.05cm}
+  \begin{kasten}
+    \small Der Widerspruch beim Gallengang ist also kein Fehler: Der Tumortyp ist \textbf{uneinheitlich}, und jedes Verfahren betont einen anderen Teil.
+  \end{kasten}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Fazit}
+  \begin{columns}[t]
+    \begin{column}{0.5\textwidth}
+      \begin{kasten}
+        \kastentitel{Zur Forschungsfrage}
+        \small
+        \begin{itemize}\setlength{\itemsep}{0.08cm}
+          \item Ähnlich sind vor allem Tumoren \textbf{desselben Gewebetyps}: Plattenepithelkarzinome, Adenokarzinome des Verdauungstrakts, Hirntumoren.
+          \item Der Gewebetyp wiegt bei der Speiseröhre schwerer als das Organ.
+          \item Die Literatur bestätigt diese Struktur.
+        \end{itemize}
+      \end{kasten}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{kasten}
+        \kastentitel{Zu den Verfahren}
+        \small
+        \begin{itemize}\setlength{\itemsep}{0.08cm}
+          \item 50 Hauptkomponenten genügen: 84\,\% der Nachbarn bleiben im eigenen Tumortyp.
+          \item Spektrales Clustering: stabil und mit wenig Speicher.
+          \item Hierarchisches Clustering: zeigt Stufen, ist aber weniger stabil.
+          \item Zwei Verfahren zu vergleichen trennt robuste von verfahrensabhängigen Ergebnissen.
+        \end{itemize}
+      \end{kasten}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Quellen}
+  \scriptsize
+  \begin{itemize}\setlength{\itemsep}{0.12cm}
+    \item K.\,A. Hoadley und andere (2018): Cell-of-Origin Patterns Dominate the Molecular Classification of 10,000 Tumors from 33 Types of Cancer. \textit{Cell} 173, 291--304. doi:10.1016/j.cell.2018.03.022
+    \item K.\,A. Hoadley und andere (2014): Multiplatform Analysis of 12 Cancer Types Reveals Molecular Classification within and across Tissues of Origin. \textit{Cell} 158, 929--944. doi:10.1016/j.cell.2014.06.049
+    \item J.\,D. Campbell und andere (2018): Genomic, Pathway Network, and Immunologic Features Distinguishing Squamous Carcinomas. \textit{Cell Reports} 23, 194--212. doi:10.1016/j.celrep.2018.03.063
+    \item Y. Liu und andere (2018): Comparative Molecular Analysis of Gastrointestinal Adenocarcinomas. \textit{Cancer Cell} 33, 721--735. doi:10.1016/j.ccell.2018.03.010
+    \item The Cancer Genome Atlas Research Network (2017): Integrated Genomic Characterization of Oesophageal Carcinoma. \textit{Nature} 541, 169--175. doi:10.1038/nature20805
+    \item The Cancer Genome Atlas Research Network (2013): Integrated Genomic Characterization of Endometrial Carcinoma. \textit{Nature} 497, 67--73. doi:10.1038/nature12113
+    \item F. Farshidfar und andere (2017): Integrative Genomic Analysis of Cholangiocarcinoma Identifies Distinct IDH-Mutant Molecular Profiles. \textit{Cell Reports} 18, 2780--2794. doi:10.1016/j.celrep.2017.02.033
+  \end{itemize}
 \end{frame}
 
 \end{document}
